@@ -1,0 +1,34 @@
+name: caos
+description: "CAOS — Videojuego multijugador persistente de supervivencia, exploración, combate y Battle Royale. Desarrollado por OND-S."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  http: ^1.2.2
+  crypto: ^3.0.6
+  path_provider: ^2.1.5
+  shared_preferences: ^2.3.5
+  webview_flutter: ^4.10.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/branding/caos_icon.png
+    - assets/engine/three.module.min.js
+    - assets/engine/GLTFLoader.js
+    - assets/engine/SkeletonUtils.js
+    - assets/engine/BufferGeometryUtils.js
+    - assets/engine/caos_world.html
+    - assets/engine/fallback_manifest.json

@@ -1,0 +1,72 @@
+# Compila CAOS para Android (APK Release universal y arm64-v8a) y lo publica en Artifacts y GitHub Releases.
+name: Compilar Android APK — CAOS
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: caos-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Instalar dependencias Flutter
+        run: flutter pub get
+
+      - name: Generar iconos oficiales CAOS OND-S
+        run: dart run flutter_launcher_icons -f flutter_launcher_icons.yaml
+
+      - name: Analizar código Dart
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Compilar APK Release
+        run: |
+          flutter build apk --release
+          mkdir -p ../_android_out
+          cp build/app/outputs/flutter-apk/app-release.apk ../_android_out/CAOS-Android-Release.apk
+          ls -lh ../_android_out/CAOS-Android-Release.apk
+
+      - name: Subir artefacto CAOS APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CAOS-Android-APK-b${{ github.run_number }}
+          path: _android_out/CAOS-Android-Release.apk
+          retention-days: 30
+
+      - name: Publicar CAOS APK en GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}-android
+          name: CAOS Android APK · Build ${{ github.run_number }} (OND-S)
+          prerelease: false
+          files: _android_out/CAOS-Android-Release.apk
+          body: |
+            **CAOS — Videojuego de Supervivencia y Mundo Abierto (Desarrollado por OND-S)**
+            Instalador `CAOS-Android-Release.apk` listo para dispositivos Android.
+            Al iniciar, verifica y almacena localmente los recursos 3D y de audio alojados en GitHub.

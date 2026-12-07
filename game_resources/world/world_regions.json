@@ -1,0 +1,84 @@
+﻿{
+    "worldId":  "republica_valhara_caos_v1",
+    "worldName":  "República Federal del Mirador (Zona Colapsada)",
+    "sizeMeters":  [
+                       2400,
+                       2400
+                   ],
+    "zeroNpcs":  true,
+    "zeroZombies":  true,
+    "regions":  [
+                    {
+                        "id":  "puerto_caribe",
+                        "name":  "Puerto Bolívar (Costa Abandonada)",
+                        "biome":  "coastal_urban",
+                        "center":  [
+                                       -680,
+                                       -640
+                                   ],
+                        "radius":  450,
+                        "ambientTempC":  31.5,
+                        "description":  "Antiguo puerto comercial caribeño saqueado, con aduanas oxidadas, playas desoladas y palmeras quebradas."
+                    },
+                    {
+                        "id":  "ciudad_capital",
+                        "name":  "Nueva Santa Fe (Capital en Ruinas)",
+                        "biome":  "abandoned_metropolis",
+                        "center":  [
+                                       0,
+                                       0
+                                   ],
+                        "radius":  520,
+                        "ambientTempC":  23,
+                        "description":  "Centro financiero, Hospital Central, Universidad Nacional, Banco de la República, Centro Comercial El Dorado y Comando de Policía abandonados."
+                    },
+                    {
+                        "id":  "comuna_mirador",
+                        "name":  "Lomas del Mirador (Barrios Populares)",
+                        "biome":  "hillside_barrio",
+                        "center":  [
+                                       540,
+                                       -220
+                                   ],
+                        "radius":  380,
+                        "ambientTempC":  21,
+                        "description":  "Laderas de ladrillo y teja con callejones estrechos, escaleras de piedra, viviendas vacías y negocios cerrados."
+                    },
+                    {
+                        "id":  "cordillera_paramo",
+                        "name":  "Paso Andino La Cumbre (Montaña y Frontera)",
+                        "biome":  "andean_mountain",
+                        "center":  [
+                                       680,
+                                       660
+                                   ],
+                        "radius":  460,
+                        "ambientTempC":  9.5,
+                        "description":  "Carretera de montaña destruida, antiguo puesto fronterizo militar, antenas de radio y frío intenso de páramo."
+                    },
+                    {
+                        "id":  "llanos_orientales",
+                        "name":  "Sabana del Orinoco (Llanuras y Fincas)",
+                        "biome":  "plains_rural",
+                        "center":  [
+                                       -580,
+                                       560
+                                   ],
+                        "radius":  480,
+                        "ambientTempC":  28.5,
+                        "description":  "Extensas llanuras, caseríos desolados, gasolinera abandonada en la troncal y bosque húmedo."
+                    },
+                    {
+                        "id":  "desierto_medanos",
+                        "name":  " Dunas de Paraguaná (Zona Árida Militar)",
+                        "biome":  "arid_desert",
+                        "center":  [
+                                       60,
+                                       -780
+                                   ],
+                        "radius":  390,
+                        "ambientTempC":  37,
+                        "description":  "Desierto costero con escasez extrema de agua, formaciones rocosas y antigua base blindada del ejército."
+                    }
+                ]
+}

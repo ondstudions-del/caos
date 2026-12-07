@@ -1,0 +1,64 @@
+# Compila CAOS para PC Windows (x64) en GitHub Actions y publica CAOS-PC-Windows.zip en Artifacts y Releases.
+name: Compilar PC Windows — CAOS
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/pc.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: caos-pc-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-pc:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Habilitar soporte Windows Desktop
+        run: |
+          if (!(Test-Path windows)) {
+            flutter create --platforms=windows --org com.ondsc --project-name caos .
+          }
+
+      - name: Instalar dependencias Flutter
+        run: flutter pub get
+
+      - name: Compilar Windows x64 Release
+        run: |
+          flutter build windows --release
+          Compress-Archive -Path "build\windows\x64\runner\Release\*" -DestinationPath "..\CAOS-PC-Windows.zip" -Force
+
+      - name: Subir artefacto CAOS PC Windows
+        uses: actions/upload-artifact@v4
+        with:
+          name: CAOS-PC-Windows-b${{ github.run_number }}
+          path: CAOS-PC-Windows.zip
+          retention-days: 30
+
+      - name: Publicar CAOS PC Windows en GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}-pc
+          name: CAOS PC Windows · Build ${{ github.run_number }} (OND-S)
+          prerelease: false
+          files: CAOS-PC-Windows.zip
+          body: |
+            **CAOS — Videojuego de Supervivencia y Mundo Abierto para PC Windows (Desarrollado por OND-S)**
+            Extrae `CAOS-PC-Windows.zip` y ejecuta `caos.exe`.

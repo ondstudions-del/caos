@@ -1,0 +1,10 @@
+# Keep all downloadable game resources byte-for-byte identical so SHA-256 checksums match raw.githubusercontent.com
+game_resources/** -text
+*.glb binary
+*.wav binary
+*.png binary
+*.ico binary
+
+# Ensure Unix scripts and Apple build files always keep LF
+*.sh text eol=lf
+Podfile text eol=lf
