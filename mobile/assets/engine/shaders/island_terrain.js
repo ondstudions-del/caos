@@ -133,9 +133,33 @@ export function buildPbrMaterialLibrary(texLoader) {
   };
 }
 
+export const TERRAIN_SIZE = 3400;
+export function terrainSegments(isMobile) {
+  return isMobile ? 136 : 200;
+}
+
+// Height of the triangulated terrain mesh (not the analytic field), so draped geometry sits exactly on it.
+// Mirrors PlaneGeometry's index order after rotateX(-PI/2): cell corners a(0,0) b(0,1) c(1,1) d(1,0), faces abd + bcd.
+export function getRenderedTerrainHeight(x, z, segs) {
+  const step = TERRAIN_SIZE / segs;
+  const fx = (x + TERRAIN_SIZE / 2) / step;
+  const fz = (z + TERRAIN_SIZE / 2) / step;
+  const ix = Math.max(0, Math.min(segs - 1, Math.floor(fx)));
+  const iz = Math.max(0, Math.min(segs - 1, Math.floor(fz)));
+  const u = Math.max(0, Math.min(1, fx - ix));
+  const v = Math.max(0, Math.min(1, fz - iz));
+  const x0 = ix * step - TERRAIN_SIZE / 2, z0 = iz * step - TERRAIN_SIZE / 2;
+  const ha = getTerrainHeight(x0, z0);
+  const hb = getTerrainHeight(x0, z0 + step);
+  const hc = getTerrainHeight(x0 + step, z0 + step);
+  const hd = getTerrainHeight(x0 + step, z0);
+  if (u + v <= 1) return ha + (hd - ha) * u + (hb - ha) * v;
+  return hc + (hb - hc) * (1 - u) + (hd - hc) * (1 - v);
+}
+
 export async function buildIslandTerrainMesh(textureLoader, texUrls, isMobile = false) {
-  const size = 3400;
-  const segs = isMobile ? 136 : 200;
+  const size = TERRAIN_SIZE;
+  const segs = terrainSegments(isMobile);
   const geo = new THREE.PlaneGeometry(size, size, segs, segs);
   geo.rotateX(-Math.PI / 2);
 

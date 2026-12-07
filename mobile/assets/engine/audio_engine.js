@@ -19,6 +19,7 @@ export class CaosAudioEngine {
     this.musicVolume = 0.30;
     this.currentMusicMood = null;
     this.lastBreathMs = 0;
+    this.lastPlayMs = {};
   }
 
   unlock() {
@@ -30,7 +31,14 @@ export class CaosAudioEngine {
         this.ctx = new AC();
         this.master = this.ctx.createGain();
         this.master.gain.value = this.muted ? 0 : 0.9;
-        this.master.connect(this.ctx.destination);
+        this.limiter = this.ctx.createDynamicsCompressor();
+        this.limiter.threshold.value = -14;
+        this.limiter.knee.value = 12;
+        this.limiter.ratio.value = 4;
+        this.limiter.attack.value = 0.004;
+        this.limiter.release.value = 0.22;
+        this.master.connect(this.limiter);
+        this.limiter.connect(this.ctx.destination);
 
         this.musicGain = this.ctx.createGain();
         this.musicGain.gain.value = this.musicVolume;
@@ -122,6 +130,17 @@ export class CaosAudioEngine {
     ui_click: 'sfx_ui_click.wav',
     ui_hover: 'sfx_ui_hover.wav',
     ui_equip: 'sfx_ui_equip.wav',
+  };
+
+  // Several CC0 sources are multi-take recordings; each playback must use a single take.
+  // Offsets come from ffmpeg silencedetect on the bundled files.
+  static SLICES = {
+    footstep: { offsets: [0.44, 1.46, 2.50, 3.53], dur: 0.34, minGapMs: 190, lowpassHz: 6200 },
+    punch: { offsets: [0.50, 1.50, 2.50, 3.50, 4.50], dur: 0.36, minGapMs: 260, lowpassHz: 7000 },
+    breath: { offsets: [0.0, 2.3, 4.6, 6.9], dur: 2.1, minGapMs: 3500 },
+    voice_male: { offsets: [0.50, 3.96, 6.94, 8.35, 10.0, 14.46, 17.44, 20.34, 23.88, 27.58], dur: 1.05, minGapMs: 700 },
+    voice_female: { offsets: [0.35, 2.11, 3.73, 4.93, 7.34, 9.33, 11.70], dur: 0.95, minGapMs: 700 },
+    skid: { offsets: [0.0], dur: 1.5, minGapMs: 900 },
   };
 
   async preloadCoreAudio() {
@@ -259,15 +278,42 @@ export class CaosAudioEngine {
       buf = await this.loadBuffer(key, CaosAudioEngine.FILE_MAP[key]);
     }
     if (!buf) return;
+    const slice = CaosAudioEngine.SLICES[key];
+    if (slice) {
+      const msNow = performance.now();
+      if (msNow - (this.lastPlayMs[key] || 0) < slice.minGapMs) return;
+      this.lastPlayMs[key] = msNow;
+    }
     try {
+      const t = this.ctx.currentTime;
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
       src.playbackRate.value = 1.0 + (Math.random() - 0.5) * pitchJitter * 2;
       const g = this.ctx.createGain();
-      g.gain.value = volume;
+      let tail = g;
+      if (slice?.lowpassHz) {
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = slice.lowpassHz;
+        g.connect(lp);
+        tail = lp;
+      }
       src.connect(g);
-      g.connect(this.sfxGain || this.master);
-      src.start(0);
+      tail.connect(this.sfxGain || this.master);
+      if (slice) {
+        const valid = slice.offsets.filter((o) => o + 0.05 < buf.duration);
+        const offset = valid.length ? valid[Math.floor(Math.random() * valid.length)] : 0;
+        const dur = Math.min(slice.dur, buf.duration - offset);
+        const fade = Math.min(0.08, dur * 0.3);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(volume, t + 0.006);
+        g.gain.setValueAtTime(volume, t + Math.max(0.01, dur - fade));
+        g.gain.linearRampToValueAtTime(0.0001, t + dur);
+        src.start(t, offset, dur + 0.01);
+      } else {
+        g.gain.value = volume;
+        src.start(t);
+      }
     } catch (_) {}
   }
 

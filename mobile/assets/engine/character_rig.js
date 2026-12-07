@@ -56,6 +56,7 @@ function buildSupplementalBoneClips(rootObj) {
   const legL = findBone(['Thigh_L', 'Leg_L', 'UpperLeg_L', 'LeftUpLeg', 'mixamorigLeftUpLeg']);
 
   const clips = {};
+  // Euler values are deltas: every clip except Idle is played additively on top of the rig's own locomotion.
   const qTrack = (bone, times, eulers) => {
     if (!bone) return null;
     const vals = [];
@@ -138,13 +139,165 @@ function buildSupplementalBoneClips(rootObj) {
   return clips;
 }
 
-export async function createRealisticCharacterActor(loadModelFn, appearance = {}, highDetailShowcase = false) {
+// The vinish.dev rigs share one 1024x512 face UV layout; feature centres below are in that pixel space.
+function paintFaceTexture(srcTex, appearance, skinHex, highRes) {
+  const W = highRes ? 1024 : 512, H = W / 2, s = W / 1024;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  if (!g) return null;
+  const female = appearance.gender === 'female';
+  const eyeScale = 0.85 + (Number(appearance.eyeSize ?? 0.5)) * 0.4;
+  const noseW = 0.8 + (Number(appearance.noseProfile ?? 0.5)) * 0.5;
+  const mouthHalf = 36 + (Number(appearance.mouthWidth ?? 0.5)) * 20;
+  const eyeColor = appearance.eyeColor || '#3b2818';
+  const browColor = new THREE.Color(appearance.hairColor || '#1c1714').multiplyScalar(0.85).getStyle();
+  const skin = new THREE.Color(skinHex);
+  const lipColor = skin.clone().lerp(new THREE.Color(female ? 0xb4545a : 0x9a5a50), female ? 0.55 : 0.38).getStyle();
+  const P = (x, y) => [x * s, y * s];
+  const radial = (x, y, r, rgba) => {
+    const [cx, cy] = P(x, y);
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r * s);
+    gr.addColorStop(0, rgba);
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.fillRect(cx - r * s, cy - r * s, r * 2 * s, r * 2 * s);
+  };
+
+  g.fillStyle = skin.getStyle();
+  g.fillRect(0, 0, W, H);
+  radial(512, 300, 150, 'rgba(255,240,225,0.08)');
+  radial(512, 425, 120, 'rgba(40,20,10,0.10)');
+  radial(440, 318, 42, female ? 'rgba(215,95,95,0.20)' : 'rgba(190,90,80,0.09)');
+  radial(584, 318, 42, female ? 'rgba(215,95,95,0.20)' : 'rgba(190,90,80,0.09)');
+  for (const ex of [455, 569]) radial(ex, 252, 38, 'rgba(70,35,25,0.16)');
+
+  // Nose bridge and tip
+  g.strokeStyle = 'rgba(80,40,25,0.16)';
+  g.lineWidth = 5 * s;
+  g.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    g.beginPath();
+    g.moveTo(...P(512 + side * 9, 268));
+    g.quadraticCurveTo(...P(512 + side * 12 * noseW, 305), ...P(512 + side * 16 * noseW, 330));
+    g.stroke();
+  }
+  radial(512, 318, 14, 'rgba(255,240,230,0.18)');
+  g.fillStyle = 'rgba(60,28,22,0.78)';
+  for (const side of [-1, 1]) {
+    g.beginPath();
+    g.ellipse(...P(512 + side * 10 * noseW, 338), 6 * s * noseW, 3.2 * s, side * 0.25, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.strokeStyle = 'rgba(70,35,25,0.35)';
+  g.lineWidth = 2.4 * s;
+  g.beginPath();
+  g.moveTo(...P(512 - 19 * noseW, 333));
+  g.quadraticCurveTo(...P(512, 350), ...P(512 + 19 * noseW, 333));
+  g.stroke();
+
+  // Eyes
+  for (const [ex, dir] of [[455, -1], [569, 1]]) {
+    const hw = 28 * eyeScale, hh = 11 * eyeScale;
+    const [cx, cy] = P(ex, 253);
+    const almond = () => {
+      g.beginPath();
+      g.moveTo(cx - hw * s, cy);
+      g.quadraticCurveTo(cx, cy - hh * 2 * s, cx + hw * s, cy);
+      g.quadraticCurveTo(cx, cy + hh * 1.5 * s, cx - hw * s, cy);
+      g.closePath();
+    };
+    g.save();
+    almond();
+    g.fillStyle = '#efe9e2';
+    g.fill();
+    g.clip();
+    const ir = 10.8 * eyeScale * s;
+    const ig = g.createRadialGradient(cx, cy - 1 * s, ir * 0.2, cx, cy, ir);
+    ig.addColorStop(0, new THREE.Color(eyeColor).lerp(new THREE.Color(0xffffff), 0.25).getStyle());
+    ig.addColorStop(0.75, eyeColor);
+    ig.addColorStop(1, new THREE.Color(eyeColor).multiplyScalar(0.45).getStyle());
+    g.fillStyle = ig;
+    g.beginPath(); g.arc(cx, cy - 1 * s, ir, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#080808';
+    g.beginPath(); g.arc(cx, cy - 1 * s, ir * 0.42, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.9)';
+    g.beginPath(); g.arc(cx + ir * 0.35, cy - ir * 0.45, ir * 0.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(40,20,10,0.25)';
+    g.fillRect(cx - hw * s, cy - hh * 2 * s, hw * 2 * s, hh * 0.9 * s);
+    g.restore();
+    g.strokeStyle = '#1a120e';
+    g.lineWidth = (female ? 3.6 : 2.8) * s;
+    g.beginPath();
+    g.moveTo(cx - hw * s, cy);
+    g.quadraticCurveTo(cx, cy - hh * 2 * s, cx + hw * s, cy);
+    g.stroke();
+    if (female) {
+      g.lineWidth = 2 * s;
+      const outer = cx + dir * hw * s;
+      g.beginPath(); g.moveTo(outer, cy - 1 * s); g.lineTo(outer + dir * 6 * s, cy - 6 * s); g.stroke();
+    }
+    g.strokeStyle = 'rgba(60,30,20,0.35)';
+    g.lineWidth = 1.4 * s;
+    g.beginPath();
+    g.moveTo(cx - hw * 0.8 * s, cy + 2 * s);
+    g.quadraticCurveTo(cx, cy + hh * 1.45 * s, cx + hw * 0.8 * s, cy + 2 * s);
+    g.stroke();
+
+    // Brow
+    g.strokeStyle = browColor;
+    g.lineCap = 'round';
+    const inner = P(ex - dir * 30, 221), peak = P(ex + dir * 4, 203), outerB = P(ex + dir * 34, 214);
+    for (const [w, a] of [[(female ? 5.5 : 9), 1.0], [(female ? 3 : 5.5), 0.6]]) {
+      g.globalAlpha = a;
+      g.lineWidth = w * s;
+      g.beginPath();
+      g.moveTo(...inner);
+      g.quadraticCurveTo(...peak, ...outerB);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+
+  // Mouth
+  const [mx, my] = P(512, 376);
+  const mh = mouthHalf * s;
+  g.fillStyle = lipColor;
+  g.beginPath();
+  g.moveTo(mx - mh, my);
+  g.quadraticCurveTo(mx - mh * 0.45, my - 13 * s, mx - 5 * s, my - 9 * s);
+  g.quadraticCurveTo(mx, my - 6 * s, mx + 5 * s, my - 9 * s);
+  g.quadraticCurveTo(mx + mh * 0.45, my - 13 * s, mx + mh, my);
+  g.quadraticCurveTo(mx, my + (female ? 21 : 16) * s, mx - mh, my);
+  g.closePath();
+  g.fill();
+  g.strokeStyle = 'rgba(55,20,18,0.85)';
+  g.lineWidth = 2.2 * s;
+  g.beginPath();
+  g.moveTo(mx - mh, my);
+  g.quadraticCurveTo(mx, my + 3 * s, mx + mh, my);
+  g.stroke();
+  radial(512, 383, 10, 'rgba(255,235,225,0.22)');
+  radial(512, 398, 18, 'rgba(60,30,20,0.12)');
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.flipY = srcTex ? srcTex.flipY : false;
+  if (srcTex) { tex.wrapS = srcTex.wrapS; tex.wrapT = srcTex.wrapT; }
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export async function createRealisticCharacterActor(loadModelFn, appearance = {}, highDetailShowcase = false, opts = {}) {
   const root = new THREE.Group();
   const primaryId = pickSurvivorModelId(appearance, highDetailShowcase);
   const fallbackId = appearance?.gender === 'female' ? 'rig_casual_woman' : 'rig_casual_man';
 
   let entry = await loadModelFn(primaryId);
-  if (!entry) entry = await loadModelFn(fallbackId);
+  let loadedId = primaryId;
+  if (!entry) { entry = await loadModelFn(fallbackId); loadedId = fallbackId; }
+  const sharedFaceLayout = loadedId.startsWith('rig_');
   if (!entry) {
     const g = new THREE.CapsuleGeometry(0.28, 1.15, 6, 12);
     const m = new THREE.MeshStandardMaterial({ color: 0x6c757d, roughness: 0.7 });
@@ -179,6 +332,16 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
   const outfitColor = appearance.outfitColor ? new THREE.Color(appearance.outfitColor) : null;
   const hairColor = appearance.hairColor ? new THREE.Color(appearance.hairColor) : null;
 
+  let baseSkin = null;
+  clone.traverse((child) => {
+    if (baseSkin || !child.isMesh) return;
+    for (const m of (Array.isArray(child.material) ? child.material : [child.material])) {
+      if (m && (m.name || '').toLowerCase().startsWith('skin')) { baseSkin = m.color.clone(); break; }
+    }
+  });
+  const finalSkin = baseSkin ? baseSkin.clone() : new THREE.Color(appearance.skinTone || '#b67d56');
+  if (skinColor) finalSkin.lerp(skinColor, 0.7);
+
   clone.traverse((child) => {
     if (!child.isMesh) return;
     child.castShadow = true;
@@ -188,7 +351,18 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
       if (!m) return m;
       const cm = m.clone();
       const mn = (cm.name || child.name || '').toLowerCase();
-      if (skinColor && (mn.includes('skin') || mn.includes('face') || mn.includes('head') || mn.includes('flesh'))) {
+      if (sharedFaceLayout && mn.startsWith('face') && cm.map) {
+        const painted = paintFaceTexture(cm.map, appearance, `#${finalSkin.getHexString()}`, highDetailShowcase || !!opts.localPlayer);
+        if (painted) {
+          cm.map = painted;
+          cm.color.setRGB(1, 1, 1);
+          cm.roughness = 0.58;
+        } else if (skinColor) {
+          cm.color.lerp(skinColor, 0.35);
+        }
+      } else if (mn.startsWith('skin') || mn.includes('flesh')) {
+        cm.color.copy(finalSkin);
+      } else if (skinColor && (mn.includes('face') || mn.includes('head'))) {
         cm.color.lerp(skinColor, 0.35);
       } else if (hairColor && mn.includes('hair')) {
         cm.color.lerp(hairColor, 0.55);
@@ -203,30 +377,65 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
 
   root.add(clone);
 
-  let mixer = new THREE.AnimationMixer(clone);
-  const actions = {};
-  let activeAction = null;
-  let oneShotUntil = 0;
-
+  const mixer = new THREE.AnimationMixer(clone);
+  const base = {};
   if (entry.animations && entry.animations.length > 0) {
     for (const clip of entry.animations) {
       const key = clip.name.toLowerCase();
-      if (key.includes('idle') && !actions.idle) actions.idle = mixer.clipAction(clip);
-      else if (key.includes('walk') && !actions.walk) actions.walk = mixer.clipAction(clip);
-      else if (key.includes('run') && !actions.run) actions.run = mixer.clipAction(clip);
+      if (key.includes('idle') && !base.idle) base.idle = mixer.clipAction(clip);
+      else if (key.includes('walk') && !base.walk) base.walk = mixer.clipAction(clip);
+      else if (key.includes('run') && !base.run) base.run = mixer.clipAction(clip);
     }
   }
 
-  // Always inject supplemental clips (including natural Idle breathing if model only shipped Walk/Run)
   const extraClips = buildSupplementalBoneClips(clone);
+  if (!base.idle && extraClips.idle) base.idle = mixer.clipAction(extraClips.idle);
+
+  // Poses and one-shots are additive layers, so the rig's real locomotion keeps driving every other bone.
+  const layers = {};
   for (const [k, clip] of Object.entries(extraClips)) {
-    if (clip && !actions[k]) actions[k] = mixer.clipAction(clip);
+    if (!clip || k === 'idle') continue;
+    clip.blendMode = THREE.AdditiveAnimationBlendMode;
+    layers[k] = mixer.clipAction(clip, undefined, THREE.AdditiveAnimationBlendMode);
+  }
+  const POSE_LAYERS = ['crouch', 'swim', 'drive', 'fall', 'die'];
+  const poseWeight = {};
+  const poseTarget = {};
+  for (const k of POSE_LAYERS) {
+    if (!layers[k]) continue;
+    poseWeight[k] = 0;
+    poseTarget[k] = 0;
+    if (k === 'die') {
+      layers[k].setLoop(THREE.LoopOnce, 1);
+      layers[k].clampWhenFinished = true;
+    } else {
+      layers[k].setLoop(THREE.LoopRepeat, Infinity);
+    }
+    layers[k].setEffectiveWeight(0);
+    layers[k].play();
   }
 
-  if (actions.idle) {
-    actions.idle.play();
-    activeAction = actions.idle;
-  }
+  let activeBase = base.idle || base.walk || null;
+  if (activeBase) activeBase.play();
+
+  const switchBase = (next) => {
+    if (!next || next === activeBase) return;
+    const prev = activeBase;
+    const stillBlending = next.isRunning() && next.getEffectiveWeight() > 0.02;
+    const locomotion = (a) => a === base.walk || a === base.run;
+    next.enabled = true;
+    next.setEffectiveTimeScale(1);
+    next.setEffectiveWeight(1);
+    if (prev && locomotion(prev) && locomotion(next)) {
+      next.time = (prev.time / prev.getClip().duration) * next.getClip().duration;
+    } else if (!stillBlending) {
+      next.time = 0;
+    }
+    next.play();
+    if (prev) prev.crossFadeTo(next, locomotion(prev) && locomotion(next) ? 0.32 : 0.26, false);
+    else next.fadeIn(0.2);
+    activeBase = next;
+  };
 
   const handBone =
     clone.getObjectByName('Hand_R') ||
@@ -249,35 +458,36 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
     root,
     heightMeters: targetHeight,
     setMotionState(speedMps, sprinting, opts = {}) {
-      if (!mixer || performance.now() < oneShotUntil) return;
-      let next = actions.idle || activeAction;
-      if (opts.dead && actions.die) next = actions.die;
-      else if (opts.swimming && actions.swim) next = actions.swim;
-      else if (opts.driving && actions.drive) next = actions.drive;
-      else if (!opts.grounded && actions.fall) next = actions.fall;
-      else if (opts.crouching && actions.crouch) next = actions.crouch;
-      else if (speedMps > 4.2 && actions.run) next = actions.run;
-      else if (speedMps > 0.35 && actions.walk) next = actions.walk;
+      const spd = Math.max(0, speedMps || 0);
+      const still = opts.driving || opts.swimming;
+      let next = base.idle || activeBase;
+      if (!still) {
+        const onRun = activeBase === base.run, onWalk = activeBase === base.walk;
+        if (base.run && (spd > 5.4 || (onRun && spd > 4.7))) next = base.run;
+        else if (base.walk && (spd > 0.45 || ((onWalk || onRun) && spd > 0.22))) next = base.walk;
+      }
+      switchBase(next);
+      if (activeBase === base.walk) activeBase.setEffectiveTimeScale(THREE.MathUtils.clamp(spd / 2.4, 0.55, 1.7));
+      else if (activeBase === base.run) activeBase.setEffectiveTimeScale(THREE.MathUtils.clamp(spd / 6.2, 0.8, 1.45));
 
-      if (next && next !== activeAction) {
-        if (activeAction) activeAction.fadeOut(0.16);
-        next.reset().fadeIn(0.16).play();
-        activeAction = next;
-      }
-      if (activeAction === actions.walk) {
-        activeAction.timeScale = Math.max(0.7, Math.min(1.6, speedMps / 2.6));
-      } else if (activeAction === actions.run) {
-        activeAction.timeScale = Math.max(0.85, Math.min(1.5, speedMps / 5.5));
-      }
+      for (const k of POSE_LAYERS) if (k in poseTarget) poseTarget[k] = 0;
+      if (opts.dead && 'die' in poseTarget) poseTarget.die = 1;
+      else if (opts.swimming && 'swim' in poseTarget) poseTarget.swim = 1;
+      else if (opts.driving && 'drive' in poseTarget) poseTarget.drive = 1;
+      else if (opts.grounded === false && 'fall' in poseTarget) poseTarget.fall = 0.7;
+      else if (opts.crouching && 'crouch' in poseTarget) poseTarget.crouch = 1;
     },
     playAction(actionName, durationMs = 450) {
-      const act = actions[actionName];
-      if (!mixer || !act) return;
-      oneShotUntil = performance.now() + durationMs;
-      if (activeAction && activeAction !== act) activeAction.fadeOut(0.08);
-      act.reset().setLoop(THREE.LoopOnce, 1).fadeIn(0.08).play();
-      act.clampWhenFinished = (actionName === 'die');
-      activeAction = act;
+      const act = layers[actionName];
+      if (!act || POSE_LAYERS.includes(actionName)) return;
+      const clipDur = act.getClip().duration;
+      act.reset();
+      act.setLoop(THREE.LoopOnce, 1);
+      act.clampWhenFinished = false;
+      act.setEffectiveTimeScale(durationMs > 0 ? THREE.MathUtils.clamp((clipDur * 1000) / durationMs, 0.6, 1.6) : 1);
+      act.setEffectiveWeight(1);
+      act.fadeIn(0.07);
+      act.play();
     },
     async attachWeapon(weaponId) {
       if (weaponId === currentWeaponId) return;
@@ -302,7 +512,12 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
       weaponAnchor.add(wClone);
     },
     update(dt) {
-      if (mixer) mixer.update(dt);
+      const k = 1 - Math.exp(-9 * dt);
+      for (const name of Object.keys(poseWeight)) {
+        poseWeight[name] += (poseTarget[name] - poseWeight[name]) * k;
+        layers[name].setEffectiveWeight(poseWeight[name] < 0.002 ? 0 : poseWeight[name]);
+      }
+      mixer.update(dt);
     },
   };
 }

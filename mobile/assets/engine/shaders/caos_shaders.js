@@ -25,7 +25,8 @@ let sharedSoftSmokeTex = null;
 let sharedSoftEmberTex = null;
 
 export function createAtmosphericSky() {
-  const geo = new THREE.SphereGeometry(5200, 36, 24);
+  // Must stay below the mobile camera far plane (3600); the engine re-centres it on the camera each frame.
+  const geo = new THREE.SphereGeometry(1800, 36, 24);
   const uniforms = {
     uTime: { value: 0 },
     uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.3).normalize() },
@@ -38,6 +39,7 @@ export function createAtmosphericSky() {
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
+    depthTest: false,
     uniforms,
     vertexShader: /* glsl */ `
       varying vec3 vWorldDir;

@@ -146,6 +146,17 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     super.dispose();
   }
 
+  List<dynamic> _withoutSelf(List<dynamic> players) {
+    final selfId = CaosApiService.instance.currentAccount?.id;
+    final seen = <String>{};
+    return players.where((p) {
+      if (p is! Map) return false;
+      final id = p['accountId']?.toString();
+      if (id == null || id == selfId) return false;
+      return seen.add(id);
+    }).toList();
+  }
+
   Future<void> _networkTick() async {
     final char = CaosApiService.instance.currentCharacter;
     if (char == null || !mounted) return;
@@ -174,7 +185,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         'kills': _brKills,
       });
       if (brRes != null && mounted) {
-        final parts = brRes['participants'] as List? ?? [];
+        final parts = _withoutSelf(brRes['participants'] as List? ?? []);
         setState(() {
           _safeZone = Map<String, dynamic>.from(brRes['safeZone'] as Map? ?? {});
           _brTotal = (brRes['totalPlayers'] as num?)?.toInt() ?? 1;
@@ -196,7 +207,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
       if (syncRes != null && mounted) {
         final world = Map<String, dynamic>.from(syncRes['world'] as Map? ?? {});
         final ev = Map<String, dynamic>.from(world['activeEvent'] as Map? ?? {});
-        final players = syncRes['players'] as List? ?? [];
+        final players = _withoutSelf(syncRes['players'] as List? ?? []);
         final vehicles = syncRes['vehicles'] as List? ?? [];
         final drops = syncRes['lootDrops'] as List? ?? [];
 
@@ -213,6 +224,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
 
         _world3d.sendCommand({
           'action': 'world_sync_state',
+          'selfAccountId': CaosApiService.instance.currentAccount?.id,
           'world': world,
           'players': players,
           'vehicles': vehicles,
@@ -497,6 +509,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
             initialModeCommand: {
               'action': 'set_mode',
               'mode': widget.mode,
+              'selfAccountId': CaosApiService.instance.currentAccount?.id,
               'spawn': {'x': _x, 'z': _z},
             },
             onEngineEvent: _handleEngineEvent,
@@ -703,19 +716,19 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
           viewport3d,
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: EdgeInsets.symmetric(horizontal: _isDesktopLayout ? 10 : 8, vertical: _isDesktopLayout ? 6 : 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  topHudBar,
+                  _isDesktopLayout ? topHudBar : _buildCompactTopHud(vit),
                   const Spacer(),
                   if (_interactLabel != null)
                     Center(
                       child: GestureDetector(
                         onTap: () => _world3d.sendCommand({'action': 'action_btn', 'btn': 'interact'}),
                         child: Container(
-                          margin: const EdgeInsets.only(bottom: 10),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                          margin: const EdgeInsets.only(bottom: 8),
+                          padding: EdgeInsets.symmetric(horizontal: _isDesktopLayout ? 16 : 12, vertical: _isDesktopLayout ? 9 : 6),
                           decoration: BoxDecoration(
                             color: const Color(0xE61B1510),
                             borderRadius: BorderRadius.circular(20),
@@ -735,7 +748,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                         ),
                       ),
                     ),
-                  bottomBar,
+                  _isDesktopLayout ? bottomBar : _buildCompactBottomHud(activeWpn),
                 ],
               ),
             ),
@@ -782,8 +795,172 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     );
   }
 
+  BoxDecoration _hudBox() => BoxDecoration(
+        color: const Color(0xB30C1015),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: CaosColors.borderSteel.withValues(alpha: 0.8)),
+      );
+
+  Widget _miniVital(IconData icon, double val, Color color) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 3),
+      child: Row(
+        children: [
+          Icon(icon, size: 10, color: color),
+          const SizedBox(width: 4),
+          Expanded(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(2),
+              child: LinearProgressIndicator(
+                value: (val / 100.0).clamp(0.0, 1.0),
+                minHeight: 4,
+                backgroundColor: const Color(0xFF1E242C),
+                color: color,
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+          SizedBox(
+            width: 20,
+            child: Text(
+              '${val.toInt()}',
+              textAlign: TextAlign.right,
+              style: const TextStyle(color: CaosColors.textPrimary, fontSize: 8.5, fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _miniIconBtn(IconData icon, String tip, VoidCallback onTap) {
+    return IconButton(
+      tooltip: tip,
+      onPressed: onTap,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+      icon: Icon(icon, size: 17, color: CaosColors.textPrimary),
+    );
+  }
+
+  Widget _buildCompactTopHud(SurvivalVitals vit) {
+    final statusBad = vit.bleeding || vit.sickness != 'ninguna';
+    final status = vit.bleeding ? 'SANGRANDO' : statusBad ? vit.sickness.toUpperCase() : 'ESTABLE';
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 128,
+          padding: const EdgeInsets.fromLTRB(7, 6, 7, 4),
+          decoration: _hudBox(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _miniVital(Icons.favorite, vit.health, CaosColors.crimsonDanger),
+              _miniVital(Icons.restaurant, vit.hunger, CaosColors.amberAccent),
+              _miniVital(Icons.water_drop, vit.thirst, CaosColors.waterCyan),
+              _miniVital(Icons.bedtime, vit.sleep, CaosColors.emeraldSafe),
+              Text(
+                '${vit.bodyTempC.toStringAsFixed(1)}°C · $status',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: statusBad ? CaosColors.crimsonDanger : CaosColors.textSecondary,
+                  fontSize: 8.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: _hudBox(),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${_compassCardinal()} · ${_x.toInt()}, ${_z.toInt()} · $_worldClock',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: CaosColors.amberBright, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5),
+                  ),
+                  Text(
+                    _regionName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: CaosColors.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Container(
+          decoration: _hudBox(),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _miniIconBtn(Icons.map_outlined, 'Mapa y GPS', _openMapGpsModal),
+              _miniIconBtn(Icons.backpack_outlined, 'Mochila', _openBackpackModal),
+              _miniIconBtn(Icons.settings_input_antenna, 'Radio / Teléfono', _openCommsModal),
+              if (widget.mode == 'open_world') _miniIconBtn(Icons.construction, 'Refugio / Construir', _openShelterModal),
+              _miniIconBtn(Icons.exit_to_app, 'Salir', () async {
+                await CaosApiService.instance.disconnectImmediately();
+                widget.onExitToMenu();
+              }),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCompactBottomHud(dynamic activeWpn) {
+    final String label = _drivingVehicleId != null
+        ? '${(_speedMps * 3.6).abs().toInt()} km/h · ${_vehicleFuel?.toStringAsFixed(1) ?? '0.0'} L'
+        : activeWpn != null
+            ? '${activeWpn['name']}${activeWpn['ammo'] != null ? ' · ${activeWpn['ammo']}' : ''}'
+            : 'DESARMADO';
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        _buildMobileJoystick(),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: Container(
+              margin: const EdgeInsets.only(bottom: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: _hudBox(),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: _drivingVehicleId != null ? CaosColors.amberBright : CaosColors.textPrimary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        _buildMobileCombatButtons(),
+      ],
+    );
+  }
+
   Widget _buildMobileJoystick() {
-    const double radius = 54;
+    const double radius = 46;
     return GestureDetector(
       onPanUpdate: (d) {
         final local = d.localPosition - const Offset(radius, radius);
@@ -815,8 +992,8 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
           child: Transform.translate(
             offset: _joyDelta,
             child: Container(
-              width: 40,
-              height: 40,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: CaosColors.amberAccent.withValues(alpha: 0.85),
@@ -828,87 +1005,93 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     );
   }
 
+  /// Thumb arc: the fire button sits in the corner and secondary actions fan around it, never overlapping.
   Widget _buildMobileCombatButtons() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _roundActionBtn(
-              icon: Icons.refresh,
-              label: 'RECARGAR',
-              onTap: () => _world3d.sendCommand({'action': 'action_btn', 'btn': 'reload'}),
-            ),
-            const SizedBox(width: 8),
-            _roundActionBtn(
-              icon: _thirdPerson ? Icons.visibility : Icons.person,
-              label: _thirdPerson ? '3ªP' : '1ªP',
-              onTap: () {
-                setState(() => _thirdPerson = !_thirdPerson);
-                _world3d.sendCommand({'action': 'action_btn', 'btn': 'camera'});
-              },
-            ),
-            const SizedBox(width: 8),
-            _roundActionBtn(
-              icon: Icons.center_focus_strong,
-              label: 'MIRILLA',
-              onTap: () => _world3d.sendCommand({'action': 'action_btn', 'btn': 'ads'}),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _roundActionBtn(
-              icon: Icons.airline_seat_legroom_reduced,
-              label: 'AGACH.',
-              onTap: () => _world3d.sendCommand({'action': 'action_btn', 'btn': 'crouch'}),
-            ),
-            const SizedBox(width: 8),
-            _roundActionBtn(
-              icon: Icons.keyboard_double_arrow_up,
-              label: 'SALTAR',
-              onTap: () => _world3d.sendCommand({'action': 'action_btn', 'btn': 'jump'}),
-            ),
-            const SizedBox(width: 10),
-            GestureDetector(
+    const double box = 164, fire = 64, small = 40, arcR = 104;
+    const cx = box - fire / 2, cy = box - fire / 2;
+    final buttons = <({IconData icon, String label, VoidCallback onTap})>[
+      (
+        icon: Icons.keyboard_double_arrow_up,
+        label: 'SALTAR',
+        onTap: () => _world3d.sendCommand({'action': 'action_btn', 'btn': 'jump'}),
+      ),
+      (
+        icon: Icons.airline_seat_legroom_reduced,
+        label: 'AGACH.',
+        onTap: () => _world3d.sendCommand({'action': 'action_btn', 'btn': 'crouch'}),
+      ),
+      (
+        icon: Icons.refresh,
+        label: 'RECARGA',
+        onTap: () => _world3d.sendCommand({'action': 'action_btn', 'btn': 'reload'}),
+      ),
+      (
+        icon: Icons.center_focus_strong,
+        label: 'MIRA',
+        onTap: () => _world3d.sendCommand({'action': 'action_btn', 'btn': 'ads'}),
+      ),
+      (
+        icon: _thirdPerson ? Icons.visibility : Icons.person,
+        label: _thirdPerson ? '3ªP' : '1ªP',
+        onTap: () {
+          setState(() => _thirdPerson = !_thirdPerson);
+          _world3d.sendCommand({'action': 'action_btn', 'btn': 'camera'});
+        },
+      ),
+    ];
+    return SizedBox(
+      width: box,
+      height: box,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (var i = 0; i < buttons.length; i++)
+            Builder(builder: (_) {
+              final angle = math.pi + (math.pi / 2) * (i / (buttons.length - 1));
+              return Positioned(
+                left: cx + arcR * math.cos(angle) - small / 2,
+                top: cy + arcR * math.sin(angle) - small / 2,
+                child: _roundActionBtn(icon: buttons[i].icon, label: buttons[i].label, onTap: buttons[i].onTap, size: small),
+              );
+            }),
+          Positioned(
+            right: 0,
+            bottom: 0,
+            child: GestureDetector(
               onTap: () => _world3d.sendCommand({'action': 'action_btn', 'btn': 'fire'}),
               child: Container(
-                width: 66,
-                height: 66,
+                width: fire,
+                height: fire,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: CaosColors.crimsonDanger.withValues(alpha: 0.85),
+                  color: CaosColors.crimsonDanger.withValues(alpha: 0.82),
                   border: Border.all(color: CaosColors.amberBright, width: 2),
                 ),
-                child: const Icon(Icons.gps_fixed, color: Colors.white, size: 30),
+                child: const Icon(Icons.gps_fixed, color: Colors.white, size: 28),
               ),
             ),
-          ],
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _roundActionBtn({required IconData icon, required String label, required VoidCallback onTap}) {
+  Widget _roundActionBtn({required IconData icon, required String label, required VoidCallback onTap, double size = 48}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 48,
-        height: 48,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: const Color(0xCC12171D),
+          color: const Color(0xB312171D),
           border: Border.all(color: CaosColors.borderSteel),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 17, color: CaosColors.textPrimary),
-            Text(label, style: const TextStyle(fontSize: 7.5, color: CaosColors.textSecondary, fontWeight: FontWeight.w800)),
+            Icon(icon, size: size * 0.36, color: CaosColors.textPrimary),
+            Text(label, style: TextStyle(fontSize: size * 0.155, color: CaosColors.textSecondary, fontWeight: FontWeight.w800)),
           ],
         ),
       ),

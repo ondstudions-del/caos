@@ -34,8 +34,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   double _resolutionScale = 1.0;
   int _localBytes = 0;
   bool _modalOpen = false;
-  final TextEditingController _duoCodeCtrl = TextEditingController();
-
   bool get _isWindowsNative => !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 
   @override
@@ -72,12 +70,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
       'quality': _quality,
       'resolutionScale': _resolutionScale,
     });
-  }
-
-  @override
-  void dispose() {
-    _duoCodeCtrl.dispose();
-    super.dispose();
   }
 
   @override
@@ -422,7 +414,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           const Text(
-            'SELECCIONAR EXPERIENCIA',
+            'MODO DE JUEGO',
             style: TextStyle(color: CaosColors.amberBright, fontSize: 12.5, fontWeight: FontWeight.w900, letterSpacing: 1.4),
           ),
           const SizedBox(height: 2),
@@ -432,41 +424,20 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
           ),
           const SizedBox(height: 8),
           _modeCard(
-            title: 'MUNDO LIBRE + SUPERVIVENCIA',
-            subtitle: 'Universo persistente: hambre, sed, sueño, clima, refugios, vehículos y comercio real.',
-            badge: 'PERSISTENTE',
+            title: 'MODO LIBRE',
+            subtitle: 'Explora Nueva Santa Fe, sus barrios, vecindades y el Centro Médico. Supervivencia, vehículos, refugios y comercio entre jugadores reales.',
+            badge: 'MUNDO ABIERTO PERSISTENTE',
             color: CaosColors.amberAccent,
             onTap: () => widget.onEnterWorld(mode: 'open_world'),
           ),
-          const SizedBox(height: 8),
-          _modeCard(
-            title: 'BATTLE ROYALE — DÚOS',
-            subtitle: 'Hasta 50 jugadores reales en parejas. Zona segura y botín en edificios.',
-            badge: '50 JUGADORES · DÚOS',
-            color: CaosColors.crimsonDanger,
-            onTap: () => widget.onEnterWorld(
-              mode: 'battle_royale',
-              brSubMode: 'duos',
-              duoCode: _duoCodeCtrl.text.trim().isEmpty ? null : _duoCodeCtrl.text.trim(),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 46,
+            child: ElevatedButton.icon(
+              onPressed: () => widget.onEnterWorld(mode: 'open_world'),
+              icon: const Icon(Icons.play_arrow_rounded),
+              label: const Text('JUGAR', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 2)),
             ),
-          ),
-          const SizedBox(height: 6),
-          TextField(
-            controller: _duoCodeCtrl,
-            decoration: const InputDecoration(
-              labelText: 'Código de Dúo con amigo (opcional)',
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              prefixIcon: Icon(Icons.group_add_outlined, size: 17, color: CaosColors.amberAccent),
-            ),
-          ),
-          const SizedBox(height: 8),
-          _modeCard(
-            title: 'BATTLE ROYALE — INDIVIDUAL',
-            subtitle: 'Hasta 50 supervivientes reales, todos contra todos en el territorio colapsado.',
-            badge: '50 JUGADORES · SOLO',
-            color: const Color(0xFFB55A2A),
-            onTap: () => widget.onEnterWorld(mode: 'battle_royale', brSubMode: 'solo'),
           ),
         ],
       ),

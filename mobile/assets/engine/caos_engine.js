@@ -109,7 +109,9 @@ const muzzleLight = new THREE.PointLight(0xffaa44, 0, 16);
 scene.add(muzzleLight);
 
 const skyBundle = createAtmosphericSky();
+skyBundle.mesh.renderOrder = -1000;
 scene.add(skyBundle.mesh);
+renderer.setClearColor(0x6e8599, 1);
 const oceanBundle = createOceanWater(isMobileClient);
 scene.add(oceanBundle.mesh);
 
@@ -217,7 +219,7 @@ const state = {
     heightMeters: 1.76, bodyBuild: 'athletic', topOutfit: 'chaqueta_desgastada',
   },
   player: {
-    x: -5, y: 3.6, z: 14, vy: 0, yaw: 0, pitch: -0.06, speed: 0,
+    x: -5, y: 3.6, z: 14, vy: 0, yaw: 0, pitch: -0.06, speed: 0, vx: 0, vz: 0, facing: Math.PI,
     sprinting: false, crouching: false, grounded: true, swimming: false,
     equippedWeaponId: '', equippedWeaponDamage: 24,
     drivingVehicleId: null, vehicleFuel: 0, actor: null,
@@ -225,7 +227,9 @@ const state = {
   joy: { dx: 0, dy: 0 },
   keys: new Set(),
   draggingLook: false, lastPtrX: 0, lastPtrY: 0,
-  previewAngle: 0.35, previewStageGroup: new THREE.Group(),
+  previewAngle: 0, previewStageGroup: new THREE.Group(),
+  selfAccountId: null, lastModeKey: '', lastMeleeMs: 0,
+  camLook: new THREE.Vector3(), camLookReady: false,
   terrainMat: null, islandWorld: null,
   remotePlayers: new Map(), vehiclesData: new Map(), lootDrops: new Map(),
   lastTelemetryMs: 0, lastStreamCheckMs: 0, stepAccum: 0,
@@ -254,13 +258,16 @@ async function ensureIslandTerrainAndWorld(isPreview = false) {
   return terrainPromise;
 }
 
+let actorBuildSerial = 0;
 async function rebuildPlayerCharacter() {
-  if (state.player.actor) {
-    scene.remove(state.player.actor.root);
-    state.player.actor = null;
-  }
-  const actor = await createRealisticCharacterActor(loadModelTemplate, state.appearance, state.mode === 'preview');
+  const serial = ++actorBuildSerial;
+  const actor = await createRealisticCharacterActor(loadModelTemplate, state.appearance, state.mode === 'preview', { localPlayer: true });
+  if (serial !== actorBuildSerial) return;
+  if (state.player.actor) state.player.actor.root.removeFromParent();
+  for (const child of [...state.previewStageGroup.children]) state.previewStageGroup.remove(child);
   state.player.actor = actor;
+  state.player.facing = state.player.yaw + Math.PI;
+  actor.root.rotation.y = state.mode === 'preview' ? 0 : state.player.facing;
   if (state.mode === 'preview') {
     state.previewStageGroup.add(actor.root);
     actor.root.position.set(0, 0, 0);
@@ -270,10 +277,10 @@ async function rebuildPlayerCharacter() {
   }
 }
 
+const PREVIEW_ANCHOR = { x: -3, z: 8.5 };
 async function setupPreviewOverlook() {
-  while (state.previewStageGroup.children.length > 0) state.previewStageGroup.remove(state.previewStageGroup.children[0]);
-  const groundY = getTerrainHeight(-5, 14);
-  state.previewStageGroup.position.set(-5, groundY, 14);
+  const groundY = getTerrainHeight(PREVIEW_ANCHOR.x, PREVIEW_ANCHOR.z);
+  state.previewStageGroup.position.set(PREVIEW_ANCHOR.x, groundY, PREVIEW_ANCHOR.z);
   await rebuildPlayerCharacter();
 }
 
@@ -292,23 +299,32 @@ async function enterPlayableWorld(mode, pos) {
   loadingOverlayEl.style.display = 'none';
 }
 
-async function syncRemotePlayers(list) {
+function syncRemotePlayers(list) {
   if (!Array.isArray(list) || state.mode === 'preview') return;
   const activeIds = new Set();
   for (const p of list) {
-    activeIds.add(p.accountId);
-    let rp = state.remotePlayers.get(p.accountId);
+    const id = p?.accountId;
+    if (!id || id === state.selfAccountId || activeIds.has(id)) continue;
+    const px = Number(p.x), pz = Number(p.z);
+    if (!Number.isFinite(px) || !Number.isFinite(pz)) continue;
+    activeIds.add(id);
+    let rp = state.remotePlayers.get(id);
     if (!rp) {
-      const actor = await createRealisticCharacterActor(loadModelTemplate, p.appearance || {}, false);
-      scene.add(actor.root);
-      rp = { actor, targetX: p.x, targetZ: p.z, targetYaw: p.yaw || 0, x: p.x, z: p.z };
-      state.remotePlayers.set(p.accountId, rp);
+      // Registered before the async load so overlapping syncs never spawn a second actor.
+      rp = { actor: null, targetX: px, targetZ: pz, targetYaw: Number(p.yaw) || 0, x: px, z: pz, facing: (Number(p.yaw) || 0) + Math.PI };
+      state.remotePlayers.set(id, rp);
+      const pending = rp;
+      createRealisticCharacterActor(loadModelTemplate, p.appearance || {}, false).then((actor) => {
+        if (state.remotePlayers.get(id) !== pending || state.mode === 'preview') return;
+        pending.actor = actor;
+        scene.add(actor.root);
+      });
     }
-    rp.targetX = p.x; rp.targetZ = p.z; rp.targetYaw = p.yaw || 0;
+    rp.targetX = px; rp.targetZ = pz; rp.targetYaw = Number(p.yaw) || 0;
   }
   for (const [id, rp] of state.remotePlayers.entries()) {
     if (!activeIds.has(id)) {
-      scene.remove(rp.actor.root);
+      if (rp.actor) rp.actor.root.removeFromParent();
       state.remotePlayers.delete(id);
     }
   }
@@ -342,8 +358,7 @@ function handlePrimaryFire() {
   audio.unlock();
   if (state.mode === 'preview') return;
   if (!state.player.equippedWeaponId) {
-    audio.playOneShot('punch', 0.72);
-    if (state.player.actor) state.player.actor.playAction('fight', 450);
+    handleUnarmedStrike();
     return;
   }
   state.inCombatUntil = performance.now() + 14000;
@@ -373,6 +388,26 @@ function handlePrimaryFire() {
     setTimeout(() => { hitmarkerEl.style.opacity = '0'; }, 140);
     sendToFlutter({ type: 'combat_hit', targetAccountId: hitAccountId, damage: state.player.equippedWeaponDamage || 25 });
   }
+}
+
+function handleUnarmedStrike() {
+  const nowMs = performance.now();
+  if (nowMs - state.lastMeleeMs < 520) return;
+  state.lastMeleeMs = nowMs;
+  if (state.player.actor) state.player.actor.playAction('fight', 480);
+  const fwdX = -Math.sin(state.player.yaw), fwdZ = -Math.cos(state.player.yaw);
+  let target = null, best = 1.9;
+  for (const [accId, rp] of state.remotePlayers.entries()) {
+    const dx = rp.x - state.player.x, dz = rp.z - state.player.z;
+    const d = Math.hypot(dx, dz);
+    if (d < best && d > 0.01 && (dx * fwdX + dz * fwdZ) / d > 0.55) { best = d; target = accId; }
+  }
+  if (!target) return;
+  setTimeout(() => audio.playOneShot('punch', 0.42, 0.08), 150);
+  hitmarkerEl.style.opacity = '1';
+  setTimeout(() => { hitmarkerEl.style.opacity = '0'; }, 140);
+  state.inCombatUntil = nowMs + 10000;
+  sendToFlutter({ type: 'combat_hit', targetAccountId: target, damage: 8 });
 }
 
 function handleReload() {
@@ -451,7 +486,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'v') state.thirdPerson = !state.thirdPerson;
   else if (k === 'e') handleInteract();
   else if (k === 'r') handleReload();
-  else if (k === 'f' && state.player.actor) { audio.playOneShot('punch', 0.7); state.player.actor.playAction('fight', 450); }
+  else if (k === 'f' && state.mode !== 'preview') handleUnarmedStrike();
   else if (k === 'g' && state.player.actor) state.player.actor.playAction('gesture', 1100);
   else if (k === ' ' && state.player.grounded && state.mode !== 'preview') {
     state.player.vy = 6.2; state.player.grounded = false;
@@ -504,7 +539,11 @@ window.caosCommand = async function (cmd) {
 
   switch (act) {
     case 'set_mode':
-    case 'init_mode':
+    case 'init_mode': {
+      if (cmd.selfAccountId) state.selfAccountId = cmd.selfAccountId;
+      const modeKey = `${cmd.mode || 'open_world'}|${JSON.stringify(cmd.spawn || cmd.position || null)}|${JSON.stringify(cmd.appearance || null)}`;
+      if (modeKey === state.lastModeKey) break;
+      state.lastModeKey = modeKey;
       if (cmd.appearance) state.appearance = { ...state.appearance, ...cmd.appearance };
       if (cmd.mode === 'preview') {
         state.mode = 'preview';
@@ -516,12 +555,15 @@ window.caosCommand = async function (cmd) {
         await enterPlayableWorld(cmd.mode || 'open_world', cmd.spawn || cmd.position);
       }
       break;
+    }
 
     case 'update_character':
     case 'update_appearance':
       if (cmd.appearance) {
-        state.appearance = { ...state.appearance, ...cmd.appearance };
-        await rebuildPlayerCharacter();
+        const merged = { ...state.appearance, ...cmd.appearance };
+        const changed = JSON.stringify(merged) !== JSON.stringify(state.appearance);
+        state.appearance = merged;
+        if (changed || !state.player.actor) await rebuildPlayerCharacter();
       }
       if (cmd.equipped) {
         const w = cmd.equipped.primaryWeapon || cmd.equipped.secondaryWeapon || cmd.equipped.meleeWeapon;
@@ -564,6 +606,7 @@ window.caosCommand = async function (cmd) {
 
     case 'world_sync_state':
     case 'world_sync':
+      if (cmd.selfAccountId) state.selfAccountId = cmd.selfAccountId;
       if (cmd.world) {
         if (cmd.world.clock) {
           const parts = String(cmd.world.clock).split(':');
@@ -627,6 +670,18 @@ window.caosCommand = async function (cmd) {
   }
 };
 
+function lerpAngle(a, b, t) {
+  let d = (b - a) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  else if (d < -Math.PI) d += Math.PI * 2;
+  return a + d * t;
+}
+
+function renderFrame() {
+  skyBundle.mesh.position.copy(camera.position);
+  composer.render();
+}
+
 let prevTime = performance.now();
 function animate(now) {
   requestAnimationFrame(animate);
@@ -669,6 +724,7 @@ function animate(now) {
   if (twilight > 0.2) fogColor.lerp(new THREE.Color(0x9e5938), twilight * 0.45);
   if (state.rainLevel > 0.1) fogColor.lerp(new THREE.Color(0x30363d), state.rainLevel * 0.72);
   scene.fog.color.copy(fogColor);
+  renderer.setClearColor(fogColor, 1);
   const fogDens = state.weather === 'niebla' ? 0.0038 : 0.00052 + state.rainLevel * 0.0014;
   scene.fog.density = fogDens;
 
@@ -710,17 +766,18 @@ function animate(now) {
 
   if (state.mode === 'preview') {
     if (state.player.actor) { state.player.actor.update(dt); state.player.actor.setMotionState(0, false); }
-    state.previewAngle += dt * 0.12;
+    state.previewAngle = THREE.MathUtils.clamp(state.previewAngle, -0.85, 0.85);
     const anchor = state.previewStageGroup.position;
-    // Frame player nicely along Plaza Nueva Santa Fe boulevard showing buildings, palms, fountain & campfire behind!
-    const dist = 3.25;
+    const orbit = state.previewAngle + Math.sin(elapsed * 0.16) * 0.1;
+    const dist = 2.75;
+    const camH = (state.player.actor?.heightMeters || 1.75) * 0.86;
     camera.position.set(
-      anchor.x + Math.sin(state.previewAngle) * dist,
-      anchor.y + 1.52,
-      anchor.z + Math.cos(state.previewAngle) * dist
+      anchor.x + Math.sin(orbit) * dist,
+      anchor.y + camH,
+      anchor.z + Math.cos(orbit) * dist
     );
-    camera.lookAt(anchor.x - 0.15, anchor.y + 1.18, anchor.z - 6.0);
-    composer.render();
+    camera.lookAt(anchor.x, anchor.y + camH - 0.05, anchor.z);
+    renderFrame();
     return;
   }
 
@@ -740,8 +797,13 @@ function animate(now) {
   const fwdX = -Math.sin(state.player.yaw), fwdZ = -Math.cos(state.player.yaw);
   const rightX = Math.cos(state.player.yaw), rightZ = -Math.sin(state.player.yaw);
 
-  const vx = (fwdX * moveF + rightX * moveR) * maxSpd;
-  const vz = (fwdZ * moveF + rightZ * moveR) * maxSpd;
+  const wantVx = (fwdX * moveF + rightX * moveR) * maxSpd;
+  const wantVz = (fwdZ * moveF + rightZ * moveR) * maxSpd;
+  const accelRate = state.player.drivingVehicleId ? 2.2 : (Math.hypot(wantVx, wantVz) > 0.1 ? 9.0 : 11.0);
+  const accelK = 1 - Math.exp(-accelRate * dt);
+  state.player.vx += (wantVx - state.player.vx) * accelK;
+  state.player.vz += (wantVz - state.player.vz) * accelK;
+  const vx = state.player.vx, vz = state.player.vz;
   state.player.speed = Math.hypot(vx, vz);
 
   let nextX = state.player.x + vx * dt, nextZ = state.player.z + vz * dt;
@@ -756,19 +818,31 @@ function animate(now) {
   state.player.y += state.player.vy * dt;
   if (state.player.y <= floorY) { state.player.y = floorY; state.player.vy = 0; state.player.grounded = true; }
 
-  if (state.player.grounded && state.player.speed > 0.6 && !state.player.drivingVehicleId) {
+  if (state.player.grounded && state.player.speed > 0.9 && !state.player.drivingVehicleId && !state.player.swimming) {
     state.stepAccum += state.player.speed * dt;
-    if (state.stepAccum > 2.35) {
+    const stride = state.player.speed > 6.2 ? 2.7 : state.player.crouching ? 1.3 : 1.95;
+    if (state.stepAccum > stride) {
       state.stepAccum = 0;
-      audio.playOneShot('footstep', 0.35, 0.12);
-      if (sprinting || state.player.swimming) vfx.triggerDustOrSplash(state.player.x, state.player.y, state.player.z, state.player.swimming);
+      const stepVol = state.player.crouching ? 0.11 : state.player.speed > 6.2 ? 0.3 : 0.22;
+      audio.playOneShot('footstep', stepVol, 0.07);
+      if (sprinting) vfx.triggerDustOrSplash(state.player.x, state.player.y, state.player.z, false);
     }
+  } else if (state.player.swimming && state.player.speed > 0.9) {
+    state.stepAccum += state.player.speed * dt;
+    if (state.stepAccum > 3.2) { state.stepAccum = 0; vfx.triggerDustOrSplash(state.player.x, state.player.y, state.player.z, true); }
+  } else {
+    state.stepAccum = Math.min(state.stepAccum, 1.2);
   }
 
   if (state.player.actor) {
     state.player.actor.root.visible = state.thirdPerson;
     state.player.actor.root.position.set(state.player.x, state.player.y, state.player.z);
-    state.player.actor.root.rotation.y = state.player.yaw + Math.PI;
+    // Face the travel direction (so strafing turns the body), otherwise ease back to the camera heading.
+    let wantFacing = state.player.yaw + Math.PI;
+    if (state.player.speed > 0.6 && !state.ads && !state.player.drivingVehicleId) wantFacing = Math.atan2(vx, vz);
+    const turnK = 1 - Math.exp(-(state.player.speed > 0.6 ? 10 : 6) * dt);
+    state.player.facing = lerpAngle(state.player.facing, wantFacing, turnK);
+    state.player.actor.root.rotation.y = state.player.facing;
     state.player.actor.setMotionState(state.player.speed, sprinting, {
       crouching: state.player.crouching,
       grounded: state.player.grounded,
@@ -795,13 +869,17 @@ function animate(now) {
 
   for (const rp of state.remotePlayers.values()) {
     const prevX = rp.x, prevZ = rp.z;
-    rp.x = THREE.MathUtils.lerp(rp.x, rp.targetX, Math.min(1, dt * 8));
-    rp.z = THREE.MathUtils.lerp(rp.z, rp.targetZ, Math.min(1, dt * 8));
-    const spd = Math.hypot(rp.x - prevX, rp.z - prevZ) / Math.max(0.001, dt);
+    const followK = 1 - Math.exp(-5 * dt);
+    rp.x += (rp.targetX - rp.x) * followK;
+    rp.z += (rp.targetZ - rp.z) * followK;
+    const instSpd = Math.hypot(rp.x - prevX, rp.z - prevZ) / Math.max(0.001, dt);
+    rp.speed = THREE.MathUtils.lerp(rp.speed || 0, instSpd, 1 - Math.exp(-6 * dt));
+    rp.facing = lerpAngle(rp.facing ?? rp.targetYaw + Math.PI, rp.targetYaw + Math.PI, 1 - Math.exp(-8 * dt));
+    if (!rp.actor) continue;
     const ry = Math.max(-0.4, getTerrainHeight(rp.x, rp.z));
     rp.actor.root.position.set(rp.x, ry, rp.z);
-    rp.actor.root.rotation.y = rp.targetYaw + Math.PI;
-    rp.actor.setMotionState(spd, spd > 4.5, { grounded: true });
+    rp.actor.root.rotation.y = rp.facing;
+    rp.actor.setMotionState(rp.speed, rp.speed > 5.0, { grounded: true });
     rp.actor.update(dt);
   }
 
@@ -818,9 +896,13 @@ function animate(now) {
     const targetCamZ = state.player.z - fwdZ * camDist + rightZ * 0.48;
     const camGround = Math.max(0.4, getTerrainHeight(targetCamX, targetCamZ) + 0.65);
     const targetCamY = Math.max(camGround, state.player.y + eyeH + 0.75 - Math.sin(state.player.pitch) * camDist * 0.65);
-    camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), Math.min(1, dt * 12));
-    camera.lookAt(state.player.x + fwdX * 14, state.player.y + eyeH + Math.sin(state.player.pitch) * 14, state.player.z + fwdZ * 14);
+    camera.position.lerp(new THREE.Vector3(targetCamX, targetCamY, targetCamZ), 1 - Math.exp(-10 * dt));
+    const lookTarget = new THREE.Vector3(state.player.x + fwdX * 14, state.player.y + eyeH + Math.sin(state.player.pitch) * 14, state.player.z + fwdZ * 14);
+    if (!state.camLookReady) { state.camLook.copy(lookTarget); state.camLookReady = true; }
+    state.camLook.lerp(lookTarget, 1 - Math.exp(-14 * dt));
+    camera.lookAt(state.camLook);
   } else {
+    state.camLookReady = false;
     camera.position.set(state.player.x, state.player.y + eyeH, state.player.z);
     camera.lookAt(state.player.x + fwdX * 16, state.player.y + eyeH + Math.sin(state.player.pitch) * 16, state.player.z + fwdZ * 16);
   }
@@ -878,10 +960,11 @@ function animate(now) {
     });
   }
 
-  composer.render();
+  renderFrame();
 }
 
 (async () => {
+  state.lastModeKey = state.mode === 'preview' ? 'preview|null|null' : '';
   if (state.mode === 'preview') {
     await ensureIslandTerrainAndWorld(true);
     await setupPreviewOverlook();
