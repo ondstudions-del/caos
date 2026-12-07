@@ -5,7 +5,7 @@
     "generatedAt":  "2026-12-07T04:33:56.7810355Z",
     "baseRawUrl":  "https://raw.githubusercontent.com/ondstudions-del/caos/main/game_resources",
     "totalFiles":  108,
-    "totalSizeBytes":  18757051,
+    "totalSizeBytes":  18757048,
     "files":  [
                   {
                       "id":  "char_survivor_male",
@@ -1296,8 +1296,8 @@
                       "name":  "Mapa Multirregión y Puntos de Interés CAOS",
                       "category":  "world",
                       "relativePath":  "world/world_regions.json",
-                      "sizeBytes":  4139,
-                      "sha256":  "ccf26753be19eb50d25d7127d1b4764ee9f42ee6785bca7861697f7533174b78",
+                      "sizeBytes":  4136,
+                      "sha256":  "3cbe4d7091b2a29935c281037d0b64cee0b108f1b483b37c79aecc5a221ad4d7",
                       "license":  "OND-S",
                       "sourceSlug":  "caos-world-v1",
                       "sourcePage":  "https://github.com/ondstudions-del/caos",
