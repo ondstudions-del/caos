@@ -38,6 +38,11 @@ jobs:
           if (!(Test-Path windows)) {
             flutter create --platforms=windows --org com.ondsc --project-name caos .
           }
+          $cm = Get-Content "windows\CMakeLists.txt" -Raw
+          if ($cm -notmatch '_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS') {
+            $cm = $cm -replace '(project\([^\)]*\))', "`$1`r`nadd_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)"
+            Set-Content "windows\CMakeLists.txt" $cm -Encoding UTF8
+          }
           Copy-Item "assets\branding\app_icon.ico" "windows\runner\resources\app_icon.ico" -Force
           $mainCpp = Get-Content "windows\runner\main.cpp" -Raw
           $mainCpp = $mainCpp -replace 'L"caos"', 'L"CAOS — OND-S"'

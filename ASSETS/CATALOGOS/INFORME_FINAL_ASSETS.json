@@ -1,0 +1,49 @@
+{
+  "totalArchivosVerificados": 362,
+  "totalModelos3D": 203,
+  "totalTexturasPBR": 82,
+  "totalHDRI": 6,
+  "totalCanciones": 12,
+  "totalEfectosSonido": 36,
+  "totalAnimacionesClips": 14,
+  "totalEfectosVisualesSprites": 5,
+  "totalIconosYFuentes": 16,
+  "totalEscenariosRegiones": 7,
+  "espacioTotalBytes": 524250762,
+  "espacioTotalMB": 499.96,
+  "recursosIntegradosCorrectamente": 362,
+  "recursosPendientes": 0,
+  "fuentesRechazadasOIncompatibles": [
+    {
+      "source": "sketchfab.com",
+      "reason": "Requiere inicio de sesión/OAuth para descargar archivos 3D; omitido según política sin registro."
+    },
+    {
+      "source": "free3d.com",
+      "reason": "Bloqueo HTTP 403 automatizado; omitido en favor de PolyHaven, Mint.gg, Vinish.dev y Grab3D."
+    },
+    {
+      "source": "pixabay.com / freesound.org",
+      "reason": "Descargas directas sujetas a sesión/autenticación o token API; sustituidos por OpenGameArt CC0, Incompetech CC-BY y KenneyNL."
+    },
+    {
+      "source": "sonniss.com/gameaudiogdc",
+      "reason": "Paquetes GDC multi-gigabyte monolíticos; sustituidos por archivos individuales CC0 verificados."
+    }
+  ],
+  "licenciasUtilizadas": {
+    "CC0 1.0 (mint.gg)": 6,
+    "CC-BY 4.0 (vinish.dev)": 9,
+    "CC-BY 4.0 / OND-S": 1,
+    "CC0-1.0": 185,
+    "CC0 1.0 (OpenGameArt)": 21,
+    "CC-BY 4.0 (Incompetech - Kevin MacLeod)": 4,
+    "CC0 1.0 (KenneyNL)": 3,
+    "CC-BY-4.0 (vinish.dev)": 45,
+    "SIL OFL 1.1 (Google Fonts)": 2,
+    "CC0 1.0 (PolyHaven)": 57,
+    "CC0 1.0 (ambientCG)": 14,
+    "CC-BY 3.0 (Game-Icons.net)": 14,
+    "OND-S": 1
+  }
+}

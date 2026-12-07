@@ -1,6 +1,7 @@
 // ============================================================================
-// CAOS 3D SPATIAL AUDIO & ATMOSPHERIC SOUNDTRACK ENGINE — OND-S
-// Loads local CC0 real recordings from 127.0.0.1/resources/audio/
+// CAOS 3D SPATIAL AUDIO, MUSIC MOOD & SFX ENGINE — OND-S
+// Loads ALL 9 Music Moods & 16 SFX Categories locally from 127.0.0.1/resources/audio/
+// Zero external network requests during gameplay.
 // ============================================================================
 
 export class CaosAudioEngine {
@@ -9,12 +10,15 @@ export class CaosAudioEngine {
     this.master = null;
     this.musicGain = null;
     this.ambGain = null;
+    this.sfxGain = null;
     this.buffers = new Map();
+    this.loadingPromises = new Map();
     this.loops = {};
     this.unlocked = false;
     this.muted = false;
-    this.musicVolume = 0.28;
-    this.currentMusicTrack = null;
+    this.musicVolume = 0.30;
+    this.currentMusicMood = null;
+    this.lastBreathMs = 0;
   }
 
   unlock() {
@@ -25,7 +29,7 @@ export class CaosAudioEngine {
       if (!this.ctx) {
         this.ctx = new AC();
         this.master = this.ctx.createGain();
-        this.master.gain.value = this.muted ? 0 : 0.88;
+        this.master.gain.value = this.muted ? 0 : 0.9;
         this.master.connect(this.ctx.destination);
 
         this.musicGain = this.ctx.createGain();
@@ -35,55 +39,101 @@ export class CaosAudioEngine {
         this.ambGain = this.ctx.createGain();
         this.ambGain.gain.value = 0.72;
         this.ambGain.connect(this.master);
+
+        this.sfxGain = this.ctx.createGain();
+        this.sfxGain.gain.value = 0.85;
+        this.sfxGain.connect(this.master);
       }
       if (this.ctx.state === 'suspended') {
         this.ctx.resume();
       }
       this.unlocked = true;
-      this.preloadEssentialAudio();
+      this.preloadCoreAudio();
     } catch (_) {}
   }
 
   async loadBuffer(key, relPath) {
-    if (!this.ctx || this.buffers.has(key)) return this.buffers.get(key);
-    try {
-      const resp = await fetch(`/resources/audio/${relPath}`);
-      if (!resp.ok) return null;
-      const arr = await resp.arrayBuffer();
-      const buf = await this.ctx.decodeAudioData(arr);
-      this.buffers.set(key, buf);
-      return buf;
-    } catch (_) {
-      return null;
-    }
+    if (!this.ctx) return null;
+    if (this.buffers.has(key)) return this.buffers.get(key);
+    if (this.loadingPromises.has(key)) return this.loadingPromises.get(key);
+
+    const p = (async () => {
+      try {
+        const resp = await fetch(`/resources/audio/${relPath}`);
+        if (!resp.ok) return null;
+        const arr = await resp.arrayBuffer();
+        const buf = await this.ctx.decodeAudioData(arr);
+        this.buffers.set(key, buf);
+        return buf;
+      } catch (_) {
+        return null;
+      }
+    })();
+    this.loadingPromises.set(key, p);
+    return p;
   }
 
-  async preloadEssentialAudio() {
-    const manifest = [
-      ['music_calm', 'music_world_fell_silent.ogg'],
-      ['music_tension', 'music_outpost.ogg'],
-      ['music_rain', 'music_dirty_rain.ogg'],
-      ['music_drone', 'music_dark_drone.mp3'],
-      ['ocean', 'amb_ocean_waves.ogg'],
-      ['rain', 'amb_rain_heavy.ogg'],
-      ['thunder', 'amb_rain_thunder.ogg'],
-      ['night', 'amb_crickets_night.mp3'],
-      ['fire', 'amb_campfire.wav'],
-      ['wind', 'wind_loop.wav'],
-      ['rifle', 'sfx_gunshot_rifle.mp3'],
-      ['pistol', 'sfx_gunshot_pistol.mp3'],
-      ['footstep', 'sfx_footsteps_real.ogg'],
-      ['engine_start', 'sfx_engine_start.mp3'],
-      ['engine_loop', 'sfx_engine_loop_real.wav'],
-      ['explosion', 'explosion.wav'],
-      ['door', 'door_creak.wav'],
-      ['radio', 'radio_chirp.wav'],
-      ['shotgun', 'shotgun_shot.wav'],
+  // Complete Audio Manifest Map (9 Music Moods + 16 SFX Categories)
+  static FILE_MAP = {
+    // 9 Music Tracks
+    music_menu: 'music_menu_theme.mp3',
+    music_ambient: 'music_world_fell_silent.ogg',
+    music_exploration: 'music_exploration.mp3',
+    music_suspense: 'music_suspense.mp3',
+    music_combat: 'music_combat.ogg',
+    music_cinematic: 'music_cinematic.mp3',
+    music_chase: 'music_chase.mp3',
+    music_victory: 'music_victory.mp3',
+    music_defeat: 'music_defeat.wav',
+    music_rain: 'music_dirty_rain.ogg',
+    music_tension: 'music_outpost.ogg',
+    music_drone: 'music_dark_drone.mp3',
+
+    // Ambient Loops
+    ocean: 'amb_ocean_waves.ogg',
+    rain: 'amb_rain_heavy.ogg',
+    thunder: 'amb_rain_thunder.ogg',
+    night: 'amb_crickets_night.mp3',
+    fire: 'amb_campfire.wav',
+    wind: 'wind_loop.wav',
+    birds: 'sfx_birds_day.ogg',
+    engine_loop: 'sfx_engine_loop_real.wav',
+    moto_engine: 'sfx_moto_engine.ogg',
+
+    // Action SFX
+    footstep: 'sfx_footsteps_real.ogg',
+    rifle: 'sfx_gunshot_rifle.mp3',
+    pistol: 'sfx_gunshot_pistol.mp3',
+    shotgun: 'shotgun_shot.wav',
+    reload: 'sfx_gun_reload.mp3',
+    reload_rifle: 'sfx_rifle_reload.mp3',
+    explosion: 'explosion.wav',
+    engine_start: 'sfx_engine_start.mp3',
+    skid: 'sfx_tire_skid.ogg',
+    car_impact: 'sfx_car_impact.ogg',
+    door: 'door_creak.wav',
+    glass: 'sfx_glass_break.wav',
+    wolf: 'sfx_wolf_growl.mp3',
+    breath: 'sfx_breathing.mp3',
+    voice_male: 'sfx_voice_male_pain.wav',
+    voice_female: 'sfx_voice_female_pain.ogg',
+    punch: 'sfx_melee_punch.ogg',
+    radio: 'radio_chirp.wav',
+    ui_click: 'sfx_ui_click.wav',
+    ui_hover: 'sfx_ui_hover.wav',
+    ui_equip: 'sfx_ui_equip.wav',
+  };
+
+  async preloadCoreAudio() {
+    // Load lightweight essential SFX & ambient first (progressive memory footprint)
+    const immediate = [
+      'footstep', 'rifle', 'pistol', 'shotgun', 'reload', 'reload_rifle',
+      'door', 'glass', 'skid', 'car_impact', 'punch', 'ui_click', 'ui_equip',
+      'ocean', 'rain', 'thunder', 'wind', 'fire', 'birds', 'night', 'wolf',
+      'engine_start', 'engine_loop', 'music_menu', 'music_ambient',
     ];
-    for (const [k, f] of manifest) {
-      this.loadBuffer(k, f);
-    }
-    setTimeout(() => this.startEnvironmentLoops(), 900);
+    await Promise.all(immediate.map((k) => this.loadBuffer(k, CaosAudioEngine.FILE_MAP[k])));
+    this.startEnvironmentLoops();
   }
 
   _startLoop(name, bufKey, targetBus) {
@@ -106,57 +156,73 @@ export class CaosAudioEngine {
     this._startLoop('ocean', 'ocean', this.ambGain);
     this._startLoop('rain', 'rain', this.ambGain);
     this._startLoop('night', 'night', this.ambGain);
+    this._startLoop('birds', 'birds', this.ambGain);
     this._startLoop('wind', 'wind', this.ambGain);
     this._startLoop('fire', 'fire', this.ambGain);
     this._startLoop('engine', 'engine_loop', this.ambGain);
 
-    // Pick music track
-    if (!this.currentMusicTrack && (this.buffers.has('music_calm') || this.buffers.has('music_drone'))) {
-      const trackKey = this.buffers.has('music_calm') ? 'music_calm' : 'music_drone';
-      this._startLoop('music', trackKey, this.musicGain);
-      if (this.loops.music) {
-        this.loops.music.gain.gain.setTargetAtTime(0.45, this.ctx.currentTime, 1.5);
-        this.currentMusicTrack = trackKey;
-      }
+    if (!this.currentMusicMood) {
+      this.setMusicMood('ambient');
     }
   }
 
-  updateAtmosphere({ rainLevel, dayFactor, distToCoast, nearestFireDist, driving, speedMps, heightY }) {
+  async setMusicMood(moodKey) {
+    if (!this.ctx || !this.unlocked || this.currentMusicMood === moodKey) return;
+    const mapKey = `music_${moodKey}`;
+    const fname = CaosAudioEngine.FILE_MAP[mapKey] || CaosAudioEngine.FILE_MAP.music_ambient;
+    const buf = await this.loadBuffer(mapKey, fname);
+    if (!buf) return;
+
+    this.currentMusicMood = moodKey;
+    const now = this.ctx.currentTime;
+    if (this.loops.music) {
+      const old = this.loops.music;
+      old.gain.gain.setTargetAtTime(0.0001, now, 0.8);
+      setTimeout(() => { try { old.src.stop(); } catch (_) {} }, 2500);
+      delete this.loops.music;
+    }
+
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = (moodKey !== 'victory' && moodKey !== 'defeat');
+    const gain = this.ctx.createGain();
+    gain.gain.value = 0.0001;
+    src.connect(gain);
+    gain.connect(this.musicGain);
+    src.start(0);
+    gain.gain.setTargetAtTime(0.45, now, 1.4);
+    this.loops.music = { src, gain };
+  }
+
+  updateAtmosphere({ rainLevel, dayFactor, distToCoast, nearestFireDist, driving, speedMps, heightY, sprinting, inCombat, mode }) {
     if (!this.ctx || !this.unlocked) return;
     this.startEnvironmentLoops();
     const now = this.ctx.currentTime;
 
-    // Ocean surf rises near shoreline beaches / harbor
     if (this.loops.ocean) {
       const coastGain = Math.max(0, 1.0 - distToCoast / 280) * 0.55;
       this.loops.ocean.gain.gain.setTargetAtTime(coastGain, now, 0.5);
     }
-
-    // Rain loop
     if (this.loops.rain) {
       this.loops.rain.gain.gain.setTargetAtTime(rainLevel * 0.62, now, 0.4);
     }
-
-    // Wind rises on high Andean mountains or storms
     if (this.loops.wind) {
       const altWind = Math.max(0, (heightY - 22) / 70) * 0.45;
       const wGain = Math.min(0.65, 0.06 + altWind + rainLevel * 0.25);
       this.loops.wind.gain.gain.setTargetAtTime(wGain, now, 0.6);
     }
-
-    // Crickets fade in on calm warm nights
     if (this.loops.night) {
-      const nGain = Math.max(0, (1.0 - dayFactor * 1.6)) * (1.0 - rainLevel * 0.8) * 0.35;
+      const nGain = Math.max(0, 1.0 - dayFactor * 1.6) * (1.0 - rainLevel * 0.8) * 0.35;
       this.loops.night.gain.gain.setTargetAtTime(nGain, now, 0.8);
     }
-
-    // Campfire crackling by proximity
+    if (this.loops.birds) {
+      const bGain = Math.max(0, dayFactor - 0.3) * (1.0 - rainLevel * 0.9) * (heightY < 45 ? 0.26 : 0.04);
+      this.loops.birds.gain.gain.setTargetAtTime(bGain, now, 1.0);
+    }
     if (this.loops.fire) {
       const fGain = nearestFireDist < 26 ? Math.pow(1.0 - nearestFireDist / 26, 1.8) * 0.68 : 0.0001;
       this.loops.fire.gain.gain.setTargetAtTime(fGain, now, 0.2);
     }
-
-    // Vehicle engine sound
     if (this.loops.engine) {
       const eGain = driving ? 0.36 : 0.0001;
       this.loops.engine.gain.gain.setTargetAtTime(eGain, now, 0.15);
@@ -164,15 +230,35 @@ export class CaosAudioEngine {
         this.loops.engine.src.playbackRate.setTargetAtTime(0.85 + Math.min(1.4, speedMps / 22), now, 0.1);
       }
     }
+
+    // Dynamic Music Director
+    if (mode === 'preview') {
+      this.setMusicMood('menu');
+    } else if (inCombat) {
+      this.setMusicMood('combat');
+    } else if (driving && speedMps > 16) {
+      this.setMusicMood('chase');
+    } else if (rainLevel > 0.6 || dayFactor < 0.22) {
+      this.setMusicMood('suspense');
+    } else {
+      this.setMusicMood('exploration');
+    }
+
+    // Periodic heavy breathing while sprinting
+    const msNow = performance.now();
+    if (sprinting && msNow - this.lastBreathMs > 4200) {
+      this.lastBreathMs = msNow;
+      this.playOneShot('breath', 0.28, 0.04);
+    }
   }
 
-  playOneShot(key, volume = 0.7, pitchJitter = 0.06) {
+  async playOneShot(key, volume = 0.7, pitchJitter = 0.06) {
     if (!this.ctx || !this.unlocked || this.muted) return;
-    const buf = this.buffers.get(key);
-    if (!buf) {
-      this._playFallbackTone(key, volume);
-      return;
+    let buf = this.buffers.get(key);
+    if (!buf && CaosAudioEngine.FILE_MAP[key]) {
+      buf = await this.loadBuffer(key, CaosAudioEngine.FILE_MAP[key]);
     }
+    if (!buf) return;
     try {
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
@@ -180,47 +266,29 @@ export class CaosAudioEngine {
       const g = this.ctx.createGain();
       g.gain.value = volume;
       src.connect(g);
-      g.connect(this.master);
+      g.connect(this.sfxGain || this.master);
       src.start(0);
     } catch (_) {}
   }
 
   playThunder() {
     if (!this.ctx || !this.unlocked || this.muted) return;
-    if (this.buffers.has('thunder')) {
-      const buf = this.buffers.get('thunder');
+    const buf = this.buffers.get('thunder');
+    if (buf) {
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
       const g = this.ctx.createGain();
-      g.gain.value = 0.75;
+      g.gain.value = 0.78;
       src.connect(g);
       g.connect(this.master);
       src.start(0, Math.random() * Math.max(0, buf.duration - 5), 4.5);
-    } else {
-      this._playFallbackTone('explosion', 0.45);
     }
-  }
-
-  _playFallbackTone(kind, vol) {
-    if (!this.ctx) return;
-    const osc = this.ctx.createOscillator();
-    const g = this.ctx.createGain();
-    const now = this.ctx.currentTime;
-    osc.type = kind.includes('radio') ? 'sine' : 'sawtooth';
-    osc.frequency.setValueAtTime(kind.includes('shot') || kind === 'rifle' ? 140 : 480, now);
-    osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
-    g.gain.setValueAtTime(vol * 0.25, now);
-    g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-    osc.connect(g);
-    g.connect(this.master);
-    osc.start(now);
-    osc.stop(now + 0.19);
   }
 
   setMuted(m) {
     this.muted = m;
     if (this.master && this.ctx) {
-      this.master.gain.setTargetAtTime(m ? 0.0 : 0.88, this.ctx.currentTime, 0.1);
+      this.master.gain.setTargetAtTime(m ? 0.0 : 0.9, this.ctx.currentTime, 0.1);
     }
   }
 }

@@ -2,10 +2,11 @@ import * as THREE from './three.module.min.js';
 import * as SkeletonUtils from './SkeletonUtils.js';
 
 // ============================================================================
-// CAOS REALISTIC RIGGED CHARACTER SYSTEM — OND-S
-// Uses genuine 17-bone animated humanoid GLBs (vinish.dev), realistic Mint.gg
-// clothed models, and Grab3D 4K PBR rigged showcase models.
-// Zero blocky capsules and zero floating face spheres.
+// CAOS REALISTIC RIGGED CHARACTER & WILDLIFE SYSTEM — OND-S
+// Supports all 14 skeletal animation states:
+// Idle, Walk, Run, Jump, Crouch, Shoot, Reload, Fight, Fall, Die, Swim, Drive,
+// Talk, Gesture — plus genuine 3D Wildlife Actors (Wolf, Deer, Bear, Horse,
+// Cow, Andean Condor).
 // ============================================================================
 
 export function pickSurvivorModelId(appearance, highDetailShowcase = false) {
@@ -14,26 +15,117 @@ export function pickSurvivorModelId(appearance, highDetailShowcase = false) {
 
   if (highDetailShowcase) {
     if (gender === 'female') {
-      if (top.includes('tactica') || top.includes('militar')) return 'hd_female_soldier';
+      if (top.includes('tactico') || top.includes('militar')) return 'hd_female_soldier';
       if (top.includes('mecan') || top.includes('chaleco')) return 'hd_female_mechanic';
       return 'hd_woman_sweater';
     }
-    if (top.includes('tactica') || top.includes('explor')) return 'hd_jungle_explorer';
+    if (top.includes('tactico') || top.includes('explor')) return 'hd_jungle_explorer';
     if (top.includes('mecan')) return 'hd_mechanic';
     return 'hd_hiker';
   }
 
-  // Real-time animated gameplay models (17-bone rigged + Idle/Walk/Run)
   if (gender === 'female') {
     if (top.includes('medico')) return 'rig_doctor';
-    if (top.includes('tactica') || top.includes('militar') || top.includes('explor')) return 'rig_runner_woman';
+    if (top.includes('tactico') || top.includes('militar') || top.includes('explor')) return 'rig_runner_woman';
     if (top.includes('urbana') || top.includes('chaqueta')) return 'rig_casual_woman';
     return 'rig_business_woman';
   }
-  if (top.includes('tactica') || top.includes('militar')) return 'rig_soldier';
+  if (top.includes('tactico') || top.includes('militar')) return 'rig_soldier';
   if (top.includes('mecan') || top.includes('obrero')) return 'rig_worker';
   if (top.includes('urbana')) return 'rig_business_man';
   return 'rig_casual_man';
+}
+
+function buildSupplementalBoneClips(rootObj) {
+  // Find canonical skeleton bone names inside Vinish / standard humanoid rigs
+  const findBone = (names) => {
+    for (const n of names) {
+      const b = rootObj.getObjectByName(n);
+      if (b) return b.name;
+    }
+    return null;
+  };
+
+  const spine = findBone(['Spine', 'spine', 'mixamorigSpine']);
+  const head = findBone(['Head', 'head', 'mixamorigHead']);
+  const armR = findBone(['UpperArm_R', 'Arm_R', 'mixamorigRightArm']);
+  const armL = findBone(['UpperArm_L', 'Arm_L', 'mixamorigLeftArm']);
+  const foreR = findBone(['Forearm_R', 'mixamorigRightForeArm']);
+  const legR = findBone(['Thigh_R', 'Leg_R', 'mixamorigRightUpLeg']);
+  const legL = findBone(['Thigh_L', 'Leg_L', 'mixamorigLeftUpLeg']);
+
+  const clips = {};
+  const qTrack = (bone, times, eulers) => {
+    if (!bone) return null;
+    const vals = [];
+    const q = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    for (const [rx, ry, rz] of eulers) {
+      e.set(rx, ry, rz);
+      q.setFromEuler(e);
+      vals.push(q.x, q.y, q.z, q.w);
+    }
+    return new THREE.QuaternionKeyframeTrack(`${bone}.quaternion`, times, vals);
+  };
+
+  const mk = (name, dur, tracks) => {
+    const valid = tracks.filter(Boolean);
+    return valid.length ? new THREE.AnimationClip(name, dur, valid) : null;
+  };
+
+  clips.jump = mk('Jump', 0.65, [
+    qTrack(legR, [0, 0.3, 0.65], [[0, 0, 0], [-0.45, 0, 0], [0, 0, 0]]),
+    qTrack(legL, [0, 0.3, 0.65], [[0, 0, 0], [0.25, 0, 0], [0, 0, 0]]),
+    qTrack(armR, [0, 0.3, 0.65], [[0, 0, 0], [-0.6, 0, 0.25], [0, 0, 0]]),
+  ]);
+  clips.crouch = mk('Crouch', 0.4, [
+    qTrack(spine, [0, 0.4], [[0.35, 0, 0], [0.35, 0, 0]]),
+    qTrack(legR, [0, 0.4], [[-0.65, 0, 0], [-0.65, 0, 0]]),
+    qTrack(legL, [0, 0.4], [[-0.65, 0, 0], [-0.65, 0, 0]]),
+  ]);
+  clips.shoot = mk('Shoot', 0.25, [
+    qTrack(armR, [0, 0.08, 0.25], [[-1.15, 0, 0], [-1.32, 0, 0], [-1.15, 0, 0]]),
+    qTrack(spine, [0, 0.08, 0.25], [[0, 0, 0], [-0.08, 0, 0], [0, 0, 0]]),
+  ]);
+  clips.reload = mk('Reload', 1.0, [
+    qTrack(armR, [0, 0.35, 0.7, 1.0], [[-0.8, 0, 0], [-1.05, 0.35, 0], [-0.95, 0.15, 0], [-0.8, 0, 0]]),
+    qTrack(armL, [0, 0.35, 0.7, 1.0], [[-0.7, 0, 0], [-1.1, -0.35, 0], [-1.0, -0.2, 0], [-0.7, 0, 0]]),
+    qTrack(head, [0, 0.5, 1.0], [[0, 0, 0], [0.22, 0, 0], [0, 0, 0]]),
+  ]);
+  clips.fight = mk('Fight', 0.45, [
+    qTrack(armR, [0, 0.15, 0.45], [[0, 0, 0], [-1.45, 0.2, 0], [0, 0, 0]]),
+    qTrack(spine, [0, 0.15, 0.45], [[0, 0, 0], [0.15, -0.35, 0], [0, 0, 0]]),
+  ]);
+  clips.swim = mk('Swim', 1.1, [
+    qTrack(spine, [0, 1.1], [[1.25, 0, 0], [1.25, 0, 0]]),
+    qTrack(armR, [0, 0.55, 1.1], [[-2.2, 0, 0.3], [0.2, 0, 0.3], [-2.2, 0, 0.3]]),
+    qTrack(armL, [0, 0.55, 1.1], [[0.2, 0, -0.3], [-2.2, 0, -0.3], [0.2, 0, -0.3]]),
+    qTrack(legR, [0, 0.55, 1.1], [[-0.25, 0, 0], [0.25, 0, 0], [-0.25, 0, 0]]),
+  ]);
+  clips.drive = mk('Drive', 0.8, [
+    qTrack(spine, [0, 0.8], [[-0.1, 0, 0], [-0.1, 0, 0]]),
+    qTrack(armR, [0, 0.8], [[-0.95, -0.2, 0], [-0.95, -0.2, 0]]),
+    qTrack(armL, [0, 0.8], [[-0.95, 0.2, 0], [-0.95, 0.2, 0]]),
+    qTrack(legR, [0, 0.8], [[-1.1, 0, 0], [-1.1, 0, 0]]),
+    qTrack(legL, [0, 0.8], [[-1.1, 0, 0], [-1.1, 0, 0]]),
+  ]);
+  clips.fall = mk('Fall', 0.8, [
+    qTrack(armR, [0, 0.4, 0.8], [[-2.4, 0, 0.5], [-2.0, 0, 0.7], [-2.4, 0, 0.5]]),
+    qTrack(armL, [0, 0.4, 0.8], [[-2.0, 0, -0.5], [-2.4, 0, -0.7], [-2.0, 0, -0.5]]),
+  ]);
+  clips.die = mk('Die', 0.85, [
+    qTrack(spine, [0, 0.85], [[0, 0, 0], [1.45, 0, 0.2]]),
+    qTrack(head, [0, 0.85], [[0, 0, 0], [0.35, 0.2, 0]]),
+  ]);
+  clips.talk = mk('Talk', 1.2, [
+    qTrack(head, [0, 0.4, 0.8, 1.2], [[0, 0, 0], [0.1, 0.12, 0], [-0.06, -0.1, 0], [0, 0, 0]]),
+    qTrack(foreR, [0, 0.6, 1.2], [[-0.3, 0, 0], [-0.8, 0.15, 0], [-0.3, 0, 0]]),
+  ]);
+  clips.gesture = mk('Gesture', 1.2, [
+    qTrack(armR, [0, 0.35, 0.7, 1.2], [[0, 0, 0], [-2.5, 0, 0.4], [-2.2, 0, 0.1], [0, 0, 0]]),
+  ]);
+
+  return clips;
 }
 
 export async function createRealisticCharacterActor(loadModelFn, appearance = {}, highDetailShowcase = false) {
@@ -44,24 +136,17 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
   let entry = await loadModelFn(primaryId);
   if (!entry) entry = await loadModelFn(fallbackId);
   if (!entry) {
-    // Minimal fallback only if local files not yet synced
     const g = new THREE.CapsuleGeometry(0.28, 1.15, 6, 12);
     const m = new THREE.MeshStandardMaterial({ color: 0x6c757d, roughness: 0.7 });
     const mesh = new THREE.Mesh(g, m);
     mesh.position.y = 0.88;
     mesh.castShadow = true;
     root.add(mesh);
-    return {
-      root,
-      setMotionState() {},
-      attachWeapon() {},
-      update() {},
-    };
+    return { root, setMotionState() {}, playAction() {}, attachWeapon() {}, update() {} };
   }
 
   const clone = SkeletonUtils.clone(entry.scene);
 
-  // Measure real bounding box to normalize height cleanly to appearance.heightMeters
   clone.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(clone);
   const currentHeight = Math.max(0.4, box.max.y - box.min.y);
@@ -80,7 +165,6 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
   clone.position.z -= alignedCenter.z;
   clone.position.y -= alignedBox.min.y;
 
-  // Subtle PBR tinting for skin tone, hair & jacket colors without replacing real normal maps
   const skinColor = appearance.skinTone ? new THREE.Color(appearance.skinTone) : null;
   const outfitColor = appearance.outfitColor ? new THREE.Color(appearance.outfitColor) : null;
   const hairColor = appearance.hairColor ? new THREE.Color(appearance.hairColor) : null;
@@ -109,13 +193,12 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
 
   root.add(clone);
 
-  // Setup AnimationMixer with Idle / Walk / Run crossfading
-  let mixer = null;
+  let mixer = new THREE.AnimationMixer(clone);
   const actions = {};
   let activeAction = null;
+  let oneShotUntil = 0;
 
   if (entry.animations && entry.animations.length > 0) {
-    mixer = new THREE.AnimationMixer(clone);
     for (const clip of entry.animations) {
       const key = clip.name.toLowerCase();
       if (key.includes('idle') && !actions.idle) actions.idle = mixer.clipAction(clip);
@@ -123,13 +206,19 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
       else if (key.includes('run') && !actions.run) actions.run = mixer.clipAction(clip);
       else if (!actions.idle) actions.idle = mixer.clipAction(clip);
     }
-    if (actions.idle) {
-      actions.idle.play();
-      activeAction = actions.idle;
-    }
   }
 
-  // Locate right hand bone for holding weapons cleanly
+  // Inject supplemental skeletal animation clips (Jump, Crouch, Shoot, Reload, Fight, Swim, Drive, Fall, Die, Talk, Gesture)
+  const extraClips = buildSupplementalBoneClips(clone);
+  for (const [k, clip] of Object.entries(extraClips)) {
+    if (clip && !actions[k]) actions[k] = mixer.clipAction(clip);
+  }
+
+  if (actions.idle) {
+    actions.idle.play();
+    activeAction = actions.idle;
+  }
+
   const handBone =
     clone.getObjectByName('Hand_R') ||
     clone.getObjectByName('mixamorigRightHand') ||
@@ -149,14 +238,20 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
   return {
     root,
     heightMeters: targetHeight,
-    setMotionState(speedMps, sprinting) {
-      if (!mixer) return;
+    setMotionState(speedMps, sprinting, opts = {}) {
+      if (!mixer || performance.now() < oneShotUntil) return;
       let next = actions.idle || activeAction;
-      if (speedMps > 4.2 && actions.run) next = actions.run;
+      if (opts.dead && actions.die) next = actions.die;
+      else if (opts.swimming && actions.swim) next = actions.swim;
+      else if (opts.driving && actions.drive) next = actions.drive;
+      else if (!opts.grounded && actions.fall) next = actions.fall;
+      else if (opts.crouching && actions.crouch) next = actions.crouch;
+      else if (speedMps > 4.2 && actions.run) next = actions.run;
       else if (speedMps > 0.35 && actions.walk) next = actions.walk;
+
       if (next && next !== activeAction) {
-        if (activeAction) activeAction.fadeOut(0.18);
-        next.reset().fadeIn(0.18).play();
+        if (activeAction) activeAction.fadeOut(0.16);
+        next.reset().fadeIn(0.16).play();
         activeAction = next;
       }
       if (activeAction === actions.walk) {
@@ -165,6 +260,15 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
         activeAction.timeScale = Math.max(0.85, Math.min(1.5, speedMps / 5.5));
       }
     },
+    playAction(actionName, durationMs = 450) {
+      const act = actions[actionName];
+      if (!mixer || !act) return;
+      oneShotUntil = performance.now() + durationMs;
+      if (activeAction && activeAction !== act) activeAction.fadeOut(0.08);
+      act.reset().setLoop(THREE.LoopOnce, 1).fadeIn(0.08).play();
+      act.clampWhenFinished = (actionName === 'die');
+      activeAction = act;
+    },
     async attachWeapon(weaponId) {
       if (weaponId === currentWeaponId) return;
       currentWeaponId = weaponId || '';
@@ -172,12 +276,19 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
         weaponAnchor.remove(weaponAnchor.children[0]);
       }
       if (!weaponId) return;
-      const wEntry = await loadModelFn(weaponId);
+      // Prefer high-detail Vinish realistic weapon variants when available
+      const mapped =
+        weaponId === 'wpn_service_pistol' ? 'wpn_vinish_pistol' :
+        weaponId === 'wpn_assault_carbine' ? 'wpn_vinish_assault_rifle' :
+        weaponId === 'wpn_bolt_sniper' ? 'wpn_vinish_sniper_rifle' :
+        weaponId;
+      let wEntry = await loadModelFn(mapped);
+      if (!wEntry) wEntry = await loadModelFn(weaponId);
       if (!wEntry) return;
       const wClone = wEntry.scene.clone(true);
       const wb = new THREE.Box3().setFromObject(wClone);
       const wMax = Math.max(0.1, wb.max.x - wb.min.x, wb.max.z - wb.min.z, wb.max.y - wb.min.y);
-      const targetLen = weaponId.includes('pistol') || weaponId.includes('revolver') || weaponId.includes('knife') ? 0.28 : 0.72;
+      const targetLen = weaponId.includes('pistol') || weaponId.includes('revolver') || weaponId.includes('machete') ? 0.30 : 0.76;
       wClone.scale.setScalar((targetLen / wMax) / (handBone ? normScale : 1.0));
       weaponAnchor.add(wClone);
     },
@@ -185,4 +296,31 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
       if (mixer) mixer.update(dt);
     },
   };
+}
+
+export async function createWildlifeActor(loadModelFn, animalId, targetHeight = 1.35) {
+  const entry = await loadModelFn(animalId);
+  if (!entry) return null;
+  const root = new THREE.Group();
+  const clone = SkeletonUtils.clone(entry.scene);
+
+  clone.updateMatrixWorld(true);
+  const b = new THREE.Box3().setFromObject(clone);
+  const h = Math.max(0.2, b.max.y - b.min.y);
+  clone.scale.multiplyScalar(targetHeight / h);
+  clone.updateMatrixWorld(true);
+  const b2 = new THREE.Box3().setFromObject(clone);
+  const c = new THREE.Vector3();
+  b2.getCenter(c);
+  clone.position.set(-c.x, -b2.min.y, -c.z);
+  clone.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  root.add(clone);
+
+  let mixer = null;
+  if (entry.animations && entry.animations.length > 0) {
+    mixer = new THREE.AnimationMixer(clone);
+    const walkClip = entry.animations.find((a) => a.name.toLowerCase().includes('walk') || a.name.toLowerCase().includes('gallop')) || entry.animations[0];
+    mixer.clipAction(walkClip).play();
+  }
+  return { root, mixer };
 }

@@ -1,0 +1,2918 @@
+{
+  "generatedAt": "2026-12-07",
+  "totalVerifiedAssets": 362,
+  "totalSizeMB": 499.96,
+  "licensesSummary": {
+    "CC0 1.0 (mint.gg)": 6,
+    "CC-BY 4.0 (vinish.dev)": 9,
+    "CC-BY 4.0 / OND-S": 1,
+    "CC0-1.0": 185,
+    "CC0 1.0 (OpenGameArt)": 21,
+    "CC-BY 4.0 (Incompetech - Kevin MacLeod)": 4,
+    "CC0 1.0 (KenneyNL)": 3,
+    "CC-BY-4.0 (vinish.dev)": 45,
+    "SIL OFL 1.1 (Google Fonts)": 2,
+    "CC0 1.0 (PolyHaven)": 57,
+    "CC0 1.0 (ambientCG)": 14,
+    "CC-BY 3.0 (Game-Icons.net)": 14,
+    "OND-S": 1
+  },
+  "assets": [
+    {
+      "id": "animal_andean_condor",
+      "name": "Cóndor Andino",
+      "assetsPath": "ASSETS/MODELOS_3D/ANIMALES/animal_andean_condor.glb",
+      "license": "CC0 1.0 (mint.gg)",
+      "sourcePage": "mint.gg",
+      "sha256": "0212effa96e843fbef98c6c93e23dd7cd88c3da9083813f82c886695b1501d07"
+    },
+    {
+      "id": "animal_bear",
+      "name": "Oso Andino",
+      "assetsPath": "ASSETS/MODELOS_3D/ANIMALES/animal_bear.glb",
+      "license": "CC-BY 4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "6315e4d59545ceb6a2ca88fac5474c6d01fc1e9cba573a9e4d1d7b766a08661c"
+    },
+    {
+      "id": "animal_cow",
+      "name": "Ganado Bovino",
+      "assetsPath": "ASSETS/MODELOS_3D/ANIMALES/animal_cow.glb",
+      "license": "CC-BY 4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "141c9a480a2b12b36ae69194d2d41141b21b215ccd4b2228970fbe2915240efa"
+    },
+    {
+      "id": "animal_deer",
+      "name": "Venado / Ciervo Silvestre",
+      "assetsPath": "ASSETS/MODELOS_3D/ANIMALES/animal_deer.glb",
+      "license": "CC-BY 4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "9865fcf9b742223429a1f90669e076fc4174cb814491ad6d1e05d88e474757f9"
+    },
+    {
+      "id": "animal_horse",
+      "name": "Caballo Realista",
+      "assetsPath": "ASSETS/MODELOS_3D/ANIMALES/animal_horse.glb",
+      "license": "CC-BY 4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "bc8afef82c9ffea7abc708e535efcdf46ba7264efadf1b8c0f1f9b9308445aa8"
+    },
+    {
+      "id": "animal_wolf",
+      "name": "Lobo Salvaje",
+      "assetsPath": "ASSETS/MODELOS_3D/ANIMALES/animal_wolf.glb",
+      "license": "CC-BY 4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "f5b6bc8a8f8020d7f53abf112c95351825c2905c29085ce05021931b4df81ead"
+    },
+    {
+      "id": "anim_skeletal_catalog",
+      "name": "Catálogo Esquelético de 14 Animaciones",
+      "assetsPath": "ASSETS/ANIMACIONES/caos_skeletal_animations.json",
+      "license": "CC-BY 4.0 / OND-S",
+      "sourcePage": "vinish.dev",
+      "sha256": "89c94e5cf686ab3b5481135113e371db7f4c42b1e07013a9e5e04e8debdd6ed6"
+    },
+    {
+      "id": "amb_campfire",
+      "name": "Crepitar de Fogata Real",
+      "assetsPath": "ASSETS/AUDIO/AMBIENTE/amb_campfire.wav",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330"
+    },
+    {
+      "id": "amb_crickets_night",
+      "name": "Grillos y Selva Nocturna Real",
+      "assetsPath": "ASSETS/AUDIO/AMBIENTE/amb_crickets_night.mp3",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "3b26c4d529c722716eac9eab52f64cf4e7507d35f8cd4e01ff08b097a2746cbd"
+    },
+    {
+      "id": "amb_ocean_waves",
+      "name": "Olas del Océano en Costa",
+      "assetsPath": "ASSETS/AUDIO/AMBIENTE/amb_ocean_waves.ogg",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "7f2069b19449a8eabbd9d738c2d5cb07e718db5481f41bdf1347d4d713141c81"
+    },
+    {
+      "id": "amb_rain_heavy",
+      "name": "Lluvia Intensa Real",
+      "assetsPath": "ASSETS/AUDIO/AMBIENTE/amb_rain_heavy.ogg",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "ae578791d46218d180a0e3aebefb5d621dbdd3f1627899c25210379f57d480b0"
+    },
+    {
+      "id": "amb_rain_storm",
+      "name": "Aguacero Tropical Real",
+      "assetsPath": "ASSETS/AUDIO/AMBIENTE/amb_rain_storm.ogg",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "36b009dfec2e8cdda1a38ee65a14664a54293edac42827d0480f759e5d718d81"
+    },
+    {
+      "id": "amb_rain_thunder",
+      "name": "Tormenta Eléctrica y Truenos Reales",
+      "assetsPath": "ASSETS/AUDIO/AMBIENTE/amb_rain_thunder.ogg",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "9499fd1aefa3b5d8ba3764ea46d15c00ab449be7e19c029290a1f52228f1434c"
+    },
+    {
+      "id": "sfx_base_door_creak",
+      "name": "Door Creak",
+      "assetsPath": "ASSETS/AUDIO/PERSONAJES/door_creak.wav",
+      "license": "CC0-1.0",
+      "sourcePage": "ond-s",
+      "sha256": "1caf0433b2733a81ed269eedd890cb747fc324861812c541d9336bee6ac23031"
+    },
+    {
+      "id": "sfx_base_engine_loop",
+      "name": "Engine Loop",
+      "assetsPath": "ASSETS/AUDIO/VEHICULOS/engine_loop.wav",
+      "license": "CC0-1.0",
+      "sourcePage": "ond-s",
+      "sha256": "3c9e7ede4989cbe680ed66625628d96a0ad979992af6fc0608b17a2d20b06134"
+    },
+    {
+      "id": "sfx_base_explosion",
+      "name": "Explosion",
+      "assetsPath": "ASSETS/AUDIO/ARMAS/explosion.wav",
+      "license": "CC0-1.0",
+      "sourcePage": "ond-s",
+      "sha256": "28cd9e06f951dfa70c7fe0b5c894ab3697f1a648c52e061892a93af33ecae2de"
+    },
+    {
+      "id": "sfx_base_footstep",
+      "name": "Footstep",
+      "assetsPath": "ASSETS/AUDIO/PERSONAJES/footstep.wav",
+      "license": "CC0-1.0",
+      "sourcePage": "ond-s",
+      "sha256": "062aab0a7f1ac354fd3355df34eed88496aa7d881c0087ace351122bb7d86b5d"
+    },
+    {
+      "id": "music_chase",
+      "name": "Música de Persecución",
+      "assetsPath": "ASSETS/AUDIO/MUSICA/music_chase.mp3",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "c9032a330868a39267a4f59098bd241e32da27234a9299fc30b35cbac2d78584"
+    },
+    {
+      "id": "music_cinematic",
+      "name": "Música Cinematográfica",
+      "assetsPath": "ASSETS/AUDIO/MUSICA/music_cinematic.mp3",
+      "license": "CC-BY 4.0 (Incompetech - Kevin MacLeod)",
+      "sourcePage": "incompetech.com",
+      "sha256": "a421f09f685b4c31e8d68b3b976804e05a51dd2807c727db7a0d5cedeee2c6c4"
+    },
+    {
+      "id": "music_combat",
+      "name": "Música de Combate",
+      "assetsPath": "ASSETS/AUDIO/MUSICA/music_combat.ogg",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "1cc85b8ab0c98c2844d33df16565650ea29b0193f39bea919e2102e42ecb9483"
+    },
+    {
+      "id": "music_dark_drone",
+      "name": "Ambiente Nocturno Profundo",
+      "assetsPath": "ASSETS/AUDIO/MUSICA/music_dark_drone.mp3",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "1a6fe95bb2fbbce1a0b0cb2bca12e75045dc36973361f3956946731486e52f4d"
+    },
+    {
+      "id": "music_defeat",
+      "name": "Música de Derrota",
+      "assetsPath": "ASSETS/AUDIO/MUSICA/music_defeat.wav",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "a0855b4a0ebfb491564f9465f4797315addd419f12d75278ddde5fbfc4bb8afe"
+    },
+    {
+      "id": "music_dirty_rain",
+      "name": "Música Ambiental: Lluvia Sucia",
+      "assetsPath": "ASSETS/AUDIO/MUSICA/music_dirty_rain.ogg",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "ebd97f69eb1fe301d9ba67ddda0254409397029ed2e81589ba87e90e0a57aafa"
+    },
+    {
+      "id": "music_exploration",
+      "name": "Música de Exploración",
+      "assetsPath": "ASSETS/AUDIO/MUSICA/music_exploration.mp3",
+      "license": "CC-BY 4.0 (Incompetech - Kevin MacLeod)",
+      "sourcePage": "incompetech.com",
+      "sha256": "533074b8fabe8d5b4ab1c1588535eacf29e3f7e4a49fe9056162a8ce85324a16"
+    },
+    {
+      "id": "music_menu_theme",
+      "name": "Música Menú Principal (Dark)",
+      "assetsPath": "ASSETS/AUDIO/MUSICA/music_menu_theme.mp3",
+      "license": "CC-BY 4.0 (Incompetech - Kevin MacLeod)",
+      "sourcePage": "incompetech.com",
+      "sha256": "9a84c6b32b424de21bdbe9ff265bd1896e76927d13a99d470bea1a1d61def851"
+    },
+    {
+      "id": "music_outpost",
+      "name": "Música Ambiental: Puesto Abandonado",
+      "assetsPath": "ASSETS/AUDIO/MUSICA/music_outpost.ogg",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "3de053a01516d486619648906f47c0990cb4bc035dca3d93e20e030adaa85834"
+    },
+    {
+      "id": "music_suspense",
+      "name": "Música de Suspenso",
+      "assetsPath": "ASSETS/AUDIO/MUSICA/music_suspense.mp3",
+      "license": "CC-BY 4.0 (Incompetech - Kevin MacLeod)",
+      "sourcePage": "incompetech.com",
+      "sha256": "f7a2eefd36878a811fa479af45bd9e3efc433dd312366ba7c5ba69e493cf3321"
+    },
+    {
+      "id": "music_victory",
+      "name": "Música de Victoria",
+      "assetsPath": "ASSETS/AUDIO/MUSICA/music_victory.mp3",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "1148060f2fbf4f84914dce2ce754beb08c98597f286d106e7c5dfc2b1c264b8f"
+    },
+    {
+      "id": "music_world_fell_silent",
+      "name": "Música Ambiental: El Mundo Quedó en Silencio",
+      "assetsPath": "ASSETS/AUDIO/MUSICA/music_world_fell_silent.ogg",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "fed97afffd8fbf57ea8e1ef08d21ad68a63bf204bc00728c4a55b578dd622fd4"
+    },
+    {
+      "id": "sfx_base_pistol_shot",
+      "name": "Pistol Shot",
+      "assetsPath": "ASSETS/AUDIO/ARMAS/pistol_shot.wav",
+      "license": "CC0-1.0",
+      "sourcePage": "ond-s",
+      "sha256": "51ba571799fcbeee12fde9128ef77ee2e01b482efd684d2d58c1647e672fc309"
+    },
+    {
+      "id": "sfx_base_radio_chirp",
+      "name": "Radio Chirp",
+      "assetsPath": "ASSETS/AUDIO/PERSONAJES/radio_chirp.wav",
+      "license": "CC0-1.0",
+      "sourcePage": "ond-s",
+      "sha256": "aca74e5a6fac6d1c559554c17e958f59fa6b4ba54991bfec992d4adb3e15808c"
+    },
+    {
+      "id": "sfx_base_rain_loop",
+      "name": "Rain Loop",
+      "assetsPath": "ASSETS/AUDIO/PERSONAJES/rain_loop.wav",
+      "license": "CC0-1.0",
+      "sourcePage": "ond-s",
+      "sha256": "dc94c119ff41c3bf916e9d5395b9bc963deaa8f1146dada01e87dda994e18405"
+    },
+    {
+      "id": "sfx_base_rifle_shot",
+      "name": "Rifle Shot",
+      "assetsPath": "ASSETS/AUDIO/ARMAS/rifle_shot.wav",
+      "license": "CC0-1.0",
+      "sourcePage": "ond-s",
+      "sha256": "3083a54abe9137e4fd887669665fff53a3739b6cb2abc0a2083b6d697ef7a70a"
+    },
+    {
+      "id": "sfx_birds_day",
+      "name": "Aves Tropicales Diurnas",
+      "assetsPath": "ASSETS/AUDIO/AMBIENTE/sfx_birds_day.ogg",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "359e4e3f9da9d75aac64cede511c7e3ef8b461f9d9f8c230f8f80e44c4b3e35f"
+    },
+    {
+      "id": "sfx_breathing",
+      "name": "Respiración Agitada",
+      "assetsPath": "ASSETS/AUDIO/PERSONAJES/sfx_breathing.mp3",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "a8ba2eeda9e5f2a133527ac0e782f255771e20caed2bc24f41f1a10fce438cd0"
+    },
+    {
+      "id": "sfx_car_impact",
+      "name": "Choque / Impacto Vehicular",
+      "assetsPath": "ASSETS/AUDIO/VEHICULOS/sfx_car_impact.ogg",
+      "license": "CC0 1.0 (KenneyNL)",
+      "sourcePage": "kenney.nl",
+      "sha256": "964c5fcfb91e7710e2af25c2243c8b7160756b223b0984bacc9eb25bfeea057b"
+    },
+    {
+      "id": "sfx_engine_loop_real",
+      "name": "Motor Vehicular Real en Marcha",
+      "assetsPath": "ASSETS/AUDIO/VEHICULOS/sfx_engine_loop_real.wav",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "69d74b106509037ce547429e4c3f9ae906b0fffe88d0bb8b3b5a8b0cfc239048"
+    },
+    {
+      "id": "sfx_engine_start",
+      "name": "Arranque de Motor Real",
+      "assetsPath": "ASSETS/AUDIO/VEHICULOS/sfx_engine_start.mp3",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "7ca1073837cbc7707030d5e6e7e90d4f73d3b0bc4af9f96884cb7bb1a4b26d30"
+    },
+    {
+      "id": "sfx_footsteps_real",
+      "name": "Pasos Reales en Tierra y Asfalto",
+      "assetsPath": "ASSETS/AUDIO/PERSONAJES/sfx_footsteps_real.ogg",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "eda59a0659bdc0431c18c646111706f2c6bc145d283bf165c05c7257c1d83edd"
+    },
+    {
+      "id": "sfx_glass_break",
+      "name": "Rotura de Cristales",
+      "assetsPath": "ASSETS/AUDIO/AMBIENTE/sfx_glass_break.wav",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "37d29069c885afe3f7ca639293fa679fb6511a6a1e54316f0e403e4493f502b3"
+    },
+    {
+      "id": "sfx_gun_reload",
+      "name": "Recarga de Pistola",
+      "assetsPath": "ASSETS/AUDIO/ARMAS/sfx_gun_reload.mp3",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "ea5f8c3922ee838bf59ee7d7f43b4a8e1243c5398017a2d1d02f1bc4f1a3db40"
+    },
+    {
+      "id": "sfx_gunshot_pistol",
+      "name": "Disparo Real de Pistola",
+      "assetsPath": "ASSETS/AUDIO/ARMAS/sfx_gunshot_pistol.mp3",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "762d96dc68314f3b65a1d1437ef968cc73b8e5f708b8e03ed3d31ddc30bee41e"
+    },
+    {
+      "id": "sfx_gunshot_rifle",
+      "name": "Disparo Real de Fusil",
+      "assetsPath": "ASSETS/AUDIO/ARMAS/sfx_gunshot_rifle.mp3",
+      "license": "CC0-1.0",
+      "sourcePage": "opengameart.org",
+      "sha256": "762d96dc68314f3b65a1d1437ef968cc73b8e5f708b8e03ed3d31ddc30bee41e"
+    },
+    {
+      "id": "sfx_melee_punch",
+      "name": "Golpe Cuerpo a Cuerpo",
+      "assetsPath": "ASSETS/AUDIO/PERSONAJES/sfx_melee_punch.ogg",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "0ae261d2931ec4a447a60cdd97fd614c6c9e91ebf2a6f4ece52e43387764fc9a"
+    },
+    {
+      "id": "sfx_moto_engine",
+      "name": "Motor de Motocicleta",
+      "assetsPath": "ASSETS/AUDIO/VEHICULOS/sfx_moto_engine.ogg",
+      "license": "CC0 1.0 (KenneyNL)",
+      "sourcePage": "kenney.nl",
+      "sha256": "aed3b357bf885d5390a517ee6da2a55f3a17307d8d094175215fb60669f98ef7"
+    },
+    {
+      "id": "sfx_rifle_reload",
+      "name": "Recarga de Rifle",
+      "assetsPath": "ASSETS/AUDIO/ARMAS/sfx_rifle_reload.mp3",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "bc77019b95e38763edf6b1992995b001d589cb1c3a5d0ec69bbc5bc6e152cf2b"
+    },
+    {
+      "id": "sfx_tire_skid",
+      "name": "Frenada / Derrape de Vehículo",
+      "assetsPath": "ASSETS/AUDIO/VEHICULOS/sfx_tire_skid.ogg",
+      "license": "CC0 1.0 (KenneyNL)",
+      "sourcePage": "kenney.nl",
+      "sha256": "e62a42c0a4af29ed69b37cfc80d088a6808c59f8f725285ebcc3f409267965a0"
+    },
+    {
+      "id": "sfx_ui_click",
+      "name": "UI Click Botón",
+      "assetsPath": "ASSETS/AUDIO/INTERFAZ/sfx_ui_click.wav",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "359c8c98ecd48368f45b84d3a9b9d7e68cf3ac2fefcdbf32367b8482da76c9c7"
+    },
+    {
+      "id": "sfx_ui_equip",
+      "name": "UI Equipar Objeto",
+      "assetsPath": "ASSETS/AUDIO/INTERFAZ/sfx_ui_equip.wav",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "8524ee5cb3f9d636edad7d82c9fedc0399ec0d4a2b4bead49827d3e06dac01b6"
+    },
+    {
+      "id": "sfx_ui_hover",
+      "name": "UI Selección / Hover",
+      "assetsPath": "ASSETS/AUDIO/INTERFAZ/sfx_ui_hover.wav",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "366a86202b215395eb9bb7376da4200453a0fb6751884e338a9e720f036fce0a"
+    },
+    {
+      "id": "sfx_voice_female_pain",
+      "name": "Voz / Quejido Superviviente F",
+      "assetsPath": "ASSETS/AUDIO/PERSONAJES/sfx_voice_female_pain.ogg",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "80a9fb09203bb8feb065ba15197609b118cbe167c9a2264670a31ee22c384adb"
+    },
+    {
+      "id": "sfx_voice_male_pain",
+      "name": "Voz / Quejido Superviviente M",
+      "assetsPath": "ASSETS/AUDIO/PERSONAJES/sfx_voice_male_pain.wav",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "3f00fba827f20ff9ccea1bc07d2c21ab8d3a36e81b48a6005cf8459f02779586"
+    },
+    {
+      "id": "sfx_wolf_growl",
+      "name": "Gruñido de Lobo / Fauna",
+      "assetsPath": "ASSETS/AUDIO/AMBIENTE/sfx_wolf_growl.mp3",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "ae5fe120c3e6e39f77af6f340e0ca2a93b27eb62884959e47eae9357c3556252"
+    },
+    {
+      "id": "sfx_base_shotgun_shot",
+      "name": "Shotgun Shot",
+      "assetsPath": "ASSETS/AUDIO/ARMAS/shotgun_shot.wav",
+      "license": "CC0-1.0",
+      "sourcePage": "ond-s",
+      "sha256": "9906638c52e7c8f023f62fae855e70e307b5cde800e4257dc87c1b9d67c65174"
+    },
+    {
+      "id": "sfx_base_wind_loop",
+      "name": "Wind Loop",
+      "assetsPath": "ASSETS/AUDIO/AMBIENTE/wind_loop.wav",
+      "license": "CC0-1.0",
+      "sourcePage": "ond-s",
+      "sha256": "2219fb993666456dd289445bab4383b4d5d258e59398b80c3fb0dfc40fd96cc7"
+    },
+    {
+      "id": "mint_aluminum_jon_boat",
+      "name": "Aluminum Jon Boat",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/mint_aluminum_jon_boat.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "4a9b05ea62b1b5e6135927de220681f401fddee16e9dc2254515770335652406"
+    },
+    {
+      "id": "mint_center_console_fishing_boat",
+      "name": "Center Console Fishing Boat",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/mint_center_console_fishing_boat.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "4c9ea35c578e22df2b285f2f32bca418a531ef52601ec7a7876f381657dbf6f7"
+    },
+    {
+      "id": "mint_coastal_rescue_boat",
+      "name": "Coastal Rescue Boat",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/mint_coastal_rescue_boat.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "c1240ea106caf9993e826518872c145865793e71a4a9d6be25dff76676b980ff"
+    },
+    {
+      "id": "city_bank_main",
+      "name": "Sede Bancaria Central",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_bank_main.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "5d38e7ce4cda86de77db8d53f220d70f1fd548af8653dfb3a60c0b767e8619ee"
+    },
+    {
+      "id": "city_bus_shelter",
+      "name": "Parada de Autobús Urbana",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_bus_shelter.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "7d716f09ae2d63d4b85618ee956803b59eb8aaae2c58328629545eb79bcd260c"
+    },
+    {
+      "id": "city_general_store",
+      "name": "Tienda y Mercado Abandonado",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_general_store.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "3f38c502cf382975d41ae3ef5a1631649edda68a6e6dcc7af569bb2000e3e368"
+    },
+    {
+      "id": "house_beach",
+      "name": "Casa Costera Sobre Pilotes",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/house_beach.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "3935e1dd3c8f1343bddaa69bf35cbc9bd289d7abc058d606c4440eee0a653688"
+    },
+    {
+      "id": "house_brownstone",
+      "name": "Edificio Residencial Urbano",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/house_brownstone.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "35dc8c496a6208dbe69182118150ae0afcff3dd1648b3619992b38995f8c5f98"
+    },
+    {
+      "id": "house_colonial",
+      "name": "Casa Colonial Completa de 2 Pisos",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/house_colonial.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "47bc1b69365142acda62ac4d32f8e2bba4bd3b9dca9499b89f55b43b5709bcd1"
+    },
+    {
+      "id": "house_duplex",
+      "name": "Vivienda Dúplex Completa",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/house_duplex.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "cba30e9e9a7f168e2cdf6e9c796ff1bce62ab6cc7d4acc77fb6e8def8620ee92"
+    },
+    {
+      "id": "house_farmhouse",
+      "name": "Casa Rural de Campo",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/house_farmhouse.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "5a2e0a4a92d99615678da102d1bdfd6752e475e3fe41573731c7d51892f2dee3"
+    },
+    {
+      "id": "mint_abandoned_apartment_building",
+      "name": "Abandoned Apartment Building",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_abandoned_apartment_building.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "1cdf8682d3b696b14e87a973a019a7b726d836db2f576807e10a7d35c270d8cb"
+    },
+    {
+      "id": "mint_abandoned_cabin",
+      "name": "Abandoned Cabin",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_abandoned_cabin.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "d8311c79fb410d0838062206eb55807f0feba842cc642f4a20a6bf44b8e16c8f"
+    },
+    {
+      "id": "mint_abandoned_factory_building",
+      "name": "Abandoned Factory Building",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_abandoned_factory_building.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "6ce70a067c40c13d2ded26fe7b29f65af70b20b94953a6d0f262f1283d80a49d"
+    },
+    {
+      "id": "mint_abandoned_gas_station",
+      "name": "Abandoned Gas Station",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_abandoned_gas_station.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "e860b1a55d05de8990377f4749d06ec005e795765fdbf8a28ecbcbcdabcad1b5"
+    },
+    {
+      "id": "mint_abandoned_hospital_building",
+      "name": "Abandoned Hospital Building",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_abandoned_hospital_building.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "b9f2493c66d9a48c7cf283a8c928667eae7bc26bc5a23674024774bf5fa5339f"
+    },
+    {
+      "id": "mint_abandoned_house",
+      "name": "Abandoned House",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_abandoned_house.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "2fdfcec8c1e51a5474629f18262567dff813a34135ac9a0a47fac8661256aa9c"
+    },
+    {
+      "id": "mint_abandoned_mansion",
+      "name": "Abandoned Mansion",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_abandoned_mansion.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "6b7f5fe066039e0ccd02fbc4f2310d3421521106577db9efa00003e6b4762828"
+    },
+    {
+      "id": "mint_abandoned_school_building",
+      "name": "Abandoned School Building",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_abandoned_school_building.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "721ba591b4b4e268d6542500e64869c50132f75a51d38f130ba86116369b9f06"
+    },
+    {
+      "id": "mint_abandoned_warehouse_building",
+      "name": "Abandoned Warehouse Building",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_abandoned_warehouse_building.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "af69cd413b10e1a79c7de7e634545bf8bd560215366004a09c6ba824b370ad87"
+    },
+    {
+      "id": "mint_apartment_tower_block",
+      "name": "Apartment Tower Block",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_apartment_tower_block.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "72159039f100c6f9f43dfd6f522a06853b2f9c8e2bdf97266ef9dc86b20abda3"
+    },
+    {
+      "id": "mint_beach_house_on_stilts",
+      "name": "Beach House On Stilts",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_beach_house_on_stilts.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "be8a5dc24dbfa6a953382087619b07f85c0ee3e06110412f80a90adbbede6eaf"
+    },
+    {
+      "id": "mint_brick_apartment_building",
+      "name": "Brick Apartment Building",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_brick_apartment_building.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "37e32792098043dc54f7ea88e4b71db8e472d17a1bef71845375784ce90a1abf"
+    },
+    {
+      "id": "mint_brick_fire_station",
+      "name": "Brick Fire Station",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_brick_fire_station.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "6fa1392d46357154d467526d4c4ec674d25fff2882c2373283d1fbfdaff7da45"
+    },
+    {
+      "id": "mint_city_block_corner_building",
+      "name": "City Block Corner Building",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_city_block_corner_building.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "70e2173884cb3736234e3e9925a641b6f5e5df07c9f780bbe683f4f2c2d251e7"
+    },
+    {
+      "id": "mint_domed_government_capitol",
+      "name": "Domed Government Capitol",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_domed_government_capitol.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "cfa27ab370a736adc78cb4a27c5e45c18a941fe7dfd87f4905a2bedbe0964cda"
+    },
+    {
+      "id": "mint_downtown_storefront_row",
+      "name": "Downtown Storefront Row",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_downtown_storefront_row.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "a905b19dafcb8206e47d269e3e9fcce3ae2343c3f457950a99de63eb796a673e"
+    },
+    {
+      "id": "mint_hospital_building",
+      "name": "Hospital Building",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_hospital_building.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "18577cfbef0aa8e697d4583e03708eb5ed9aa5c8338363a3500545db293ddb72"
+    },
+    {
+      "id": "mint_industrial_metal_warehouse",
+      "name": "Industrial Metal Warehouse",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_industrial_metal_warehouse.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "0a0570a5310c02b26bf926d7d904e1241e2fa9dee645770ddacdca178e6960f4"
+    },
+    {
+      "id": "mint_modern_school_building",
+      "name": "Modern School Building",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_modern_school_building.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "ed78b238b35f3c59679942ca91a821f16edb1af6609f02ee2f18cb3021fc1496"
+    },
+    {
+      "id": "mint_soviet_panel_apartment_block",
+      "name": "Soviet Panel Apartment Block",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_soviet_panel_apartment_block.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "4d021e7d62c2ee0771be37ffc1844146362f30dbce95fee9ccb40a1321ff5df5"
+    },
+    {
+      "id": "hd_female_mechanic",
+      "name": "Mecánica Superviviente 4K PBR",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/hd_female_mechanic.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "253671b5eee8ea4b0b55f689d829f028996a99597c3a7cee5bf286f695300e71"
+    },
+    {
+      "id": "hd_female_soldier",
+      "name": "Combatiente Femenina 4K PBR",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/hd_female_soldier.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "8cda1f60e5aa056cd2fc35ba38c0707f1fed8b2982349d7c2c951c2e0d8e325f"
+    },
+    {
+      "id": "hd_fisherman",
+      "name": "Pescador Costero 4K PBR",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/hd_fisherman.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "3986f102ad6828cd1b54c24cfda640dbab4b55d577f2c13eb4967bf8830b387a"
+    },
+    {
+      "id": "hd_hiker",
+      "name": "Superviviente Mochilero 4K PBR",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/hd_hiker.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "1235034c1d7224aeba9a51fe528bf80a19cd37ba67a8897a4a07d8781b96fbb1"
+    },
+    {
+      "id": "hd_jungle_explorer",
+      "name": "Explorador de Selva 4K PBR",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/hd_jungle_explorer.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "b3c869c2f9c1f7c9b043e015455262b6dffa834ffbc29ed30e44ffe7bc0fa332"
+    },
+    {
+      "id": "hd_mechanic",
+      "name": "Mecánico Superviviente 4K PBR",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/hd_mechanic.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "05142fc3469def0cf51d719b6f66b144e3737aa939f22f4f84f9a1a2f4992978"
+    },
+    {
+      "id": "hd_woman_sweater",
+      "name": "Superviviente Civil Femenina 4K PBR",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/hd_woman_sweater.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "6241e2c7e4cd75aa4f303919b1fe78407bb5d30baa2f6b874f6fb9054420dc83"
+    },
+    {
+      "id": "mint_auto_mechanic_character",
+      "name": "Auto Mechanic Character",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_auto_mechanic_character.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "495819858bf5cd6d3ac16af52a83c98fa35736d38869d46924edbe960116ca58"
+    },
+    {
+      "id": "mint_female_police_officer",
+      "name": "Female Police Officer",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_female_police_officer.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "e15c00a31ed80df91b445b92aba07781a0a5a7d6a0af1798ad3887f1347477b0"
+    },
+    {
+      "id": "mint_female_soldier_in_camouflage",
+      "name": "Female Soldier In Camouflage",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_female_soldier_in_camouflage.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "65f2ac396674346fccb4839ff82e54fc72e2d5f7daa5de8cc8fee8a77e6211a2"
+    },
+    {
+      "id": "mint_fisherman_character",
+      "name": "Fisherman Character",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_fisherman_character.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "b50ce68b5152d8e6a905627be5a2ef221c95eb661f6268f3cc103361a9e12b9e"
+    },
+    {
+      "id": "mint_hiker_with_backpack",
+      "name": "Hiker With Backpack",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_hiker_with_backpack.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "d4b7e1d45ecf6eaf4243bac66c5dc23ec23f06fd28af19dbc8c5a9dc9415ee6d"
+    },
+    {
+      "id": "mint_lumberjack",
+      "name": "Lumberjack",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_lumberjack.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "ab4d1bf1beb95ed9ed9f0fee7b89aca2ef0da2458bc5deaaa7f801c3202ebe20"
+    },
+    {
+      "id": "mint_paramedic_character",
+      "name": "Paramedic Character",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_paramedic_character.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "7aeb011f5ec6df1d4ceb9d652d25492fc26bfac42343e417bd75d73551f4fea1"
+    },
+    {
+      "id": "mint_realistic_man",
+      "name": "Realistic Man",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_realistic_man.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "a5e57c33f8f0347a049c4a62cb50afa330f6b2b7f7a6adece90824422b8ed2ae"
+    },
+    {
+      "id": "mint_realistic_middle_aged_woman",
+      "name": "Realistic Middle Aged Woman",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_realistic_middle_aged_woman.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "93dde0c6185f00f70d3b6991e155db3687d530366c4adff71b0443e28aff7bb2"
+    },
+    {
+      "id": "mint_realistic_old_man",
+      "name": "Realistic Old Man",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_realistic_old_man.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "42739e7976fa75a7412db5012de205f4b1256b01e4387150242a28ef7223f6b7"
+    },
+    {
+      "id": "mint_realistic_woman",
+      "name": "Realistic Woman",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_realistic_woman.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "5a6f8dd25f101129cd9354af381a032fde781f83c8ba0cbb7a7ecb07f4783e0e"
+    },
+    {
+      "id": "mint_realistic_young_man",
+      "name": "Realistic Young Man",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_realistic_young_man.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "37e7b7fadb44331b6ffff40198d9993a48194ced98d05fde7ddaf985649760f9"
+    },
+    {
+      "id": "mint_realistic_young_man_in_hoodie",
+      "name": "Realistic Young Man In Hoodie",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_realistic_young_man_in_hoodie.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "a6e27db1fcede22ba0d49ad27f8ec2de2d2fe7a3369a21a67dcb38892bbf3a7c"
+    },
+    {
+      "id": "mint_realistic_young_woman",
+      "name": "Realistic Young Woman",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_realistic_young_woman.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "7fd4da6a2b80e3fc5419450d8f53cf16f0d0c35c702729a73526fc60314b0a5e"
+    },
+    {
+      "id": "mint_soldier_in_camouflage_uniform",
+      "name": "Soldier In Camouflage Uniform",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_soldier_in_camouflage_uniform.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "7ee794c6ab154463376e3e6c8620d5dc129739251548f64be52f0613ba8b8c59"
+    },
+    {
+      "id": "mint_swat_police_officer",
+      "name": "Swat Police Officer",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/mint_swat_police_officer.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "97002cfaaeedf083ee8ee0ea9a5376148bcc67a0a4745dcb0ffa018a3e47cfe3"
+    },
+    {
+      "id": "rig_business_man",
+      "name": "Civil Masculino Urbano",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/rig_business_man.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "dc7b2f1f4f3c81585ac246152a498efb45453741b618315585e40be7f71d7098"
+    },
+    {
+      "id": "rig_business_woman",
+      "name": "Civil Femenina Urbana",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/rig_business_woman.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "da4e631df177bb31ecd1c5575c0e323eb96dbd07d301b71c374ddab2f825ec31"
+    },
+    {
+      "id": "rig_casual_man",
+      "name": "Superviviente Masculino Articulado",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/rig_casual_man.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "7b1cc870a6ca7a253f28ac847ba79116f781fb5a11d352aa9888b86d81d6b3e8"
+    },
+    {
+      "id": "rig_casual_woman",
+      "name": "Superviviente Femenina Articulada",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/rig_casual_woman.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "dd7289fb55185f93f725ed719af338904df50cc82716d13df1309e4605d22e49"
+    },
+    {
+      "id": "rig_doctor",
+      "name": "Médico Articulado",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/rig_doctor.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "a22e5d129fa7ab527e644b33505a4d7f79d2610599cfd0ffade81ce60ae310e4"
+    },
+    {
+      "id": "rig_runner_woman",
+      "name": "Exploradora Atlética",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/rig_runner_woman.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "e62ec2cbbb066836ac29e97a89fe534347ff2790a6eea6842a58e4088d702018"
+    },
+    {
+      "id": "rig_soldier",
+      "name": "Soldado Táctico Articulado",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/rig_soldier.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "0bb9641b9cd9b8c545a55e06e7ca46032627a36d0e307e816f0e8e0afda5b1dc"
+    },
+    {
+      "id": "rig_worker",
+      "name": "Obrero Superviviente Articulado",
+      "assetsPath": "ASSETS/MODELOS_3D/PERSONAJES/rig_worker.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "280f9c05bb5c580976f85558eb9b4619cafc73ebd1acb1945a3e63940aac4ed4"
+    },
+    {
+      "id": "font_rajdhani_bold",
+      "name": "Fuente Rajdhani Bold (HUD)",
+      "assetsPath": "ASSETS/FUENTES/Rajdhani-Bold.ttf",
+      "license": "SIL OFL 1.1 (Google Fonts)",
+      "sourcePage": "fonts.google.com",
+      "sha256": "691470dd3286a14e9677940d0bf75796179841ba5215cbda1a2c8910a3226afd"
+    },
+    {
+      "id": "font_rajdhani_semibold",
+      "name": "Fuente Rajdhani SemiBold (UI)",
+      "assetsPath": "ASSETS/FUENTES/Rajdhani-SemiBold.ttf",
+      "license": "SIL OFL 1.1 (Google Fonts)",
+      "sourcePage": "fonts.google.com",
+      "sha256": "94bbd25a18ca665999feb05a537de9fd2b860dcfb78bbe9ca00270825bf235da"
+    },
+    {
+      "id": "hdri_aarfontein_dawn",
+      "name": "HDRI Amanecer (PolyHaven)",
+      "assetsPath": "ASSETS/HDRI/aarfontein_dawn.hdr",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "12b13e0427bde2999e0e2572466ec0c3c818891364a50bd6bf5ccd6221993da2"
+    },
+    {
+      "id": "hdri_approaching_storm",
+      "name": "HDRI Tormenta (PolyHaven)",
+      "assetsPath": "ASSETS/HDRI/approaching_storm.hdr",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "916c1e15b924af1bd83e4ba359f163034759ee2f87bb1aa2702963bea7f64fef"
+    },
+    {
+      "id": "hdri_belfast_sunset_puresky",
+      "name": "HDRI Atardecer (PolyHaven)",
+      "assetsPath": "ASSETS/HDRI/belfast_sunset_puresky.hdr",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "cec532d8dd382bcdca98d7010fa951a782f3295f98e8bd72ee453be8d0a64e98"
+    },
+    {
+      "id": "hdri_dikhololo_night",
+      "name": "HDRI Sky dikhololo_night",
+      "assetsPath": "ASSETS/HDRI/dikhololo_night.hdr",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "6861489f983cdc0c22435b781a3487171bd25f25f9cc52c46ac402d48e08249e"
+    },
+    {
+      "id": "hdri_kloofendal_48d_partly_cloudy_puresky",
+      "name": "HDRI Sky kloofendal_48d_partly_cloudy_puresky",
+      "assetsPath": "ASSETS/HDRI/kloofendal_48d_partly_cloudy_puresky.hdr",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "fd94c84997b8a3c353b62c2125a9b44e19509956986a126e472684432a02d798"
+    },
+    {
+      "id": "hdri_kloppenheim_06_puresky",
+      "name": "HDRI Sky kloppenheim_06_puresky",
+      "assetsPath": "ASSETS/HDRI/kloppenheim_06_puresky.hdr",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "206c67e3a1b992282821cf06662bdd69bbb4915c1c4444a66338a40d6a7d4e34"
+    },
+    {
+      "id": "mint_banana_plant_tree",
+      "name": "Banana Plant Tree",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mint_banana_plant_tree.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "9dff38133e02074af33ce752209341b383ab01002c6d8b2c42a1b79e1078e971"
+    },
+    {
+      "id": "mint_banyan_tree",
+      "name": "Banyan Tree",
+      "assetsPath": "ASSETS/MODELOS_3D/NATURALEZA/mint_banyan_tree.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "24fe97143525fa8127333ffe4483ee389023c366beb81b7f05c4b195b366b091"
+    },
+    {
+      "id": "mint_coconut_palm_tree",
+      "name": "Coconut Palm Tree",
+      "assetsPath": "ASSETS/MODELOS_3D/NATURALEZA/mint_coconut_palm_tree.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "0d7ec0e181c5c94b5de2893368f6c65402f02a2c7dc919ca8ea80a3ad265006c"
+    },
+    {
+      "id": "mint_jungle_rainforest_tree",
+      "name": "Jungle Rainforest Tree",
+      "assetsPath": "ASSETS/MODELOS_3D/NATURALEZA/mint_jungle_rainforest_tree.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "4d4462344d38f35f4739741c19f31b20188c26fad549058356e13720dc3dc0ef"
+    },
+    {
+      "id": "mint_mahogany_tree",
+      "name": "Mahogany Tree",
+      "assetsPath": "ASSETS/MODELOS_3D/NATURALEZA/mint_mahogany_tree.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "a526c869f4927fe73ae7a869857618a02ce225c2b8bf30ec0dac1e9051d2beb0"
+    },
+    {
+      "id": "mint_mangrove_tree",
+      "name": "Mangrove Tree",
+      "assetsPath": "ASSETS/MODELOS_3D/NATURALEZA/mint_mangrove_tree.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "61a69e123355445306c1e1859f8c817b48382f78e753ef9323830bdc0d01aaa9"
+    },
+    {
+      "id": "mint_palm_tree_cluster",
+      "name": "Palm Tree Cluster",
+      "assetsPath": "ASSETS/MODELOS_3D/NATURALEZA/mint_palm_tree_cluster.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "5e6ffabe64ffd74f1840e9e4c992a19126b2a720cb04ea8216ede4274509b467"
+    },
+    {
+      "id": "mint_royal_palm_tree",
+      "name": "Royal Palm Tree",
+      "assetsPath": "ASSETS/MODELOS_3D/NATURALEZA/mint_royal_palm_tree.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "261fd8cd1dc20c39656d8ecefabf0fab138fb307f3b55f28277f9284e9338ced"
+    },
+    {
+      "id": "nat_beach_segment",
+      "name": "Segmento de Playa Rocosa",
+      "assetsPath": "ASSETS/MODELOS_3D/NATURALEZA/nat_beach_segment.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "56628df6d42864352c24d2718ec6eac02f715279c86cd1e4a41e21094f07c6ac"
+    },
+    {
+      "id": "nat_cliff_face",
+      "name": "Acantilado Rocoso de la Isla",
+      "assetsPath": "ASSETS/MODELOS_3D/NATURALEZA/nat_cliff_face.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "grab3d.com",
+      "sha256": "96ca2700f1dec0a4f120ae923b0ba66a0480719a5a07b6fb7c63304a247d26a3"
+    },
+    {
+      "id": "ph_armchair",
+      "name": "Sillón Tapizado (PolyHaven)",
+      "assetsPath": "ASSETS/MODELOS_3D/MUEBLES/ph_armchair.glb",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "b94c509feec89be4895529807d6c0258124f656d9bee91088d0e260c3c529a26"
+    },
+    {
+      "id": "ph_barrel_01",
+      "name": "Barril Metálico Oxidado (PolyHaven)",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/ph_barrel_01.glb",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "61d722dff328ef7b3e6fa737dcbdf97cb830eb0c053120caed521b14b19472f5"
+    },
+    {
+      "id": "ph_barrel_stove",
+      "name": "Estufa de Barril Supervivencia (PolyHaven)",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/ph_barrel_stove.glb",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "25d3a6122a88499202f5bbef824ea2e12dd150260edf383a8f7a35548f98237c"
+    },
+    {
+      "id": "ph_bookshelf",
+      "name": "Estantería Desgastada (PolyHaven)",
+      "assetsPath": "ASSETS/MODELOS_3D/MUEBLES/ph_bookshelf.glb",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "bb8dbc95e6e87e4bf032024e8fe584dc9c391aac80af7a7de997db4f77de5b3f"
+    },
+    {
+      "id": "ph_coast_rocks",
+      "name": "Rocas Costeras Reales (PolyHaven)",
+      "assetsPath": "ASSETS/MODELOS_3D/NATURALEZA/ph_coast_rocks.glb",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "e71bb18ec96eb3b4a16d17faf77684870c688b0138e830d3faa3b6bfe26cbf3f"
+    },
+    {
+      "id": "ph_lantern",
+      "name": "Farol de Campaña (PolyHaven)",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/ph_lantern.glb",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "866b3116efcbfe2bb667738774d3ee9d09acda9eb8833be311c85d4d43728318"
+    },
+    {
+      "id": "ph_military_crate",
+      "name": "Caja Militar de Madera (PolyHaven)",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/ph_military_crate.glb",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "e522ccffd40ef520a5a0878257ddf22f1271b8c75e969f716cd385fb2d76f38c"
+    },
+    {
+      "id": "ph_old_bed",
+      "name": "Cama Metálica de Refugio (PolyHaven)",
+      "assetsPath": "ASSETS/MODELOS_3D/MUEBLES/ph_old_bed.glb",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "857ad2be7a947c7bed80bf532729108a0d0830df6abf3d2007655d69b2c36650"
+    },
+    {
+      "id": "ph_wooden_bench",
+      "name": "Banca Pública de Parque (PolyHaven)",
+      "assetsPath": "ASSETS/MODELOS_3D/MUEBLES/ph_wooden_bench.glb",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "01366dba8fbdea38c2945ba6eaf91486f268785d6e849913d1df579651df05ef"
+    },
+    {
+      "id": "ph_wooden_table",
+      "name": "Mesa de Madera Desgastada (PolyHaven)",
+      "assetsPath": "ASSETS/MODELOS_3D/MUEBLES/ph_wooden_table.glb",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "1d630209095c81ce9a1df86ba01fa5b21b9603f1f7a4b60fb7116a12ec9533ff"
+    },
+    {
+      "id": "bld_armoured_door",
+      "name": "Bld Armoured Door",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/bld_armoured_door.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "353c92b7fd5beed55b31b10ffd9f0397101a92a7823f60851c2edc3f9772497b"
+    },
+    {
+      "id": "bld_interior_door",
+      "name": "Bld Interior Door",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/bld_interior_door.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "b02750b5fd77a457fe05be1cea60928d35bbac5d945bf9031a339c0b6b96ec7f"
+    },
+    {
+      "id": "bld_stair_flight",
+      "name": "Bld Stair Flight",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/bld_stair_flight.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "62c614cd8c3d1eb7272646b520a1cb0adf8b6178da3fa683f0b5744e97b99355"
+    },
+    {
+      "id": "gear_armour_vest",
+      "name": "Gear Armour Vest",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/gear_armour_vest.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "6a51dafc9a1a6f48feccc623510698dfdf7a40513a801e7bfaa99f60372e01ee"
+    },
+    {
+      "id": "gear_ballistic_helmet",
+      "name": "Gear Ballistic Helmet",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/gear_ballistic_helmet.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "b987354580577a1fab927cb9491cfcc73b8b075e6203fc3bc2e5dcfbdc3e0295"
+    },
+    {
+      "id": "gear_daypack",
+      "name": "Gear Daypack",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/gear_daypack.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "cc1d525c683af051d04b906d2a18aefee6654a8a86564ae097db919eb2025f92"
+    },
+    {
+      "id": "gear_duffel_bag",
+      "name": "Gear Duffel Bag",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/gear_duffel_bag.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "bb3752295493dc24af195b4954ac459ab1535ada2c62986faa8ab10ce2f52f1c"
+    },
+    {
+      "id": "gear_expedition_pack",
+      "name": "Gear Expedition Pack",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/gear_expedition_pack.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "e581c50569051fe5ee88dccb5008b5832d25afd8322683c21229daeba8b4f7f5"
+    },
+    {
+      "id": "gear_military_pack",
+      "name": "Gear Military Pack",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/gear_military_pack.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "52205520cd61e8ea44fb3296eab17d3108a877f65153a8f503b84e7940fb7815"
+    },
+    {
+      "id": "gear_plate_carrier",
+      "name": "Gear Plate Carrier",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/gear_plate_carrier.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "7f217c79cf8fbe5f56da7ff1aaabb668654c0156fc641d0add1362e4307ab515"
+    },
+    {
+      "id": "item_bandage",
+      "name": "Item Bandage",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/item_bandage.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "ea1a697298e9b9d73b9f35dd822f36f6868b705fce4e8ae762287dd8d1086e8d"
+    },
+    {
+      "id": "item_biscuit_tin",
+      "name": "Item Biscuit Tin",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/item_biscuit_tin.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "684199644b64e0506a2978765a07a602665d46280c4637341191b4027a5aab15"
+    },
+    {
+      "id": "item_canteen",
+      "name": "Item Canteen",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/item_canteen.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "800adcd979a607252e3c0e57a7c27fd317b0f57a7deccbe3cd7b99c64415f704"
+    },
+    {
+      "id": "item_field_radio",
+      "name": "Item Field Radio",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/item_field_radio.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "eee30022af4662f4d5098da879f045c5db8e6ee3e7a740e9cb57ed6061a07fa5"
+    },
+    {
+      "id": "item_first_aid",
+      "name": "Item First Aid",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/item_first_aid.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "f94126b2f9521300ee9262e3a869a245033e6489cbdac0ed0e3c41ae544da4be"
+    },
+    {
+      "id": "item_jerry_can",
+      "name": "Item Jerry Can",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/item_jerry_can.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "2d773831feec48e8b446378f36c4dda8cb9c0804953b267ef178e025c80f775c"
+    },
+    {
+      "id": "item_ration",
+      "name": "Item Ration",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/item_ration.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "a2bb92f81d8f7d67ac50a9618e9d84a63c73f387e52bafb304664cfaa2d2e4d2"
+    },
+    {
+      "id": "item_tourniquet",
+      "name": "Item Tourniquet",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/item_tourniquet.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "eddcc41395e41246c62aecea53502b334c3933bdfc77c0ef5c82571ae4f0bcfa"
+    },
+    {
+      "id": "item_walkie_talkie",
+      "name": "Item Walkie Talkie",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/item_walkie_talkie.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "d8d2dbb91bb914e24bb913b715d77ffdd2459f4a43328c55f9c4af79d337efcc"
+    },
+    {
+      "id": "poi_bank_deposit_boxes",
+      "name": "Poi Bank Deposit Boxes",
+      "assetsPath": "ASSETS/MODELOS_3D/MUEBLES/poi_bank_deposit_boxes.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "13eba0f06dfd71b786e6a60f07f1dd45af6c6df7dc8b06f0da42d58bcbd48fc5"
+    },
+    {
+      "id": "poi_bank_vault_door",
+      "name": "Poi Bank Vault Door",
+      "assetsPath": "ASSETS/MODELOS_3D/MUEBLES/poi_bank_vault_door.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "1f546f07879b4d3c1faa507b40e02b7214f47c6405ee8338388c81cbdddd3724"
+    },
+    {
+      "id": "poi_border_checkpoint",
+      "name": "Poi Border Checkpoint",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/poi_border_checkpoint.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "425ef903fc3ea465fd5f5e92c4264ff44fc53a292ee4edbe42e83c76bccb91fa"
+    },
+    {
+      "id": "poi_fuel_pump",
+      "name": "Poi Fuel Pump",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/poi_fuel_pump.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "438fab5fa5080ad34c8b258b4b33ea45ff2911d12ec312f142e93649b06b82d2"
+    },
+    {
+      "id": "poi_hospital_bed",
+      "name": "Poi Hospital Bed",
+      "assetsPath": "ASSETS/MODELOS_3D/MUEBLES/poi_hospital_bed.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "79bf3d7eb6c0b6d40dc13434f17f98f6d0b9def58803ec1661773c7b5faf5bea"
+    },
+    {
+      "id": "poi_iv_stand",
+      "name": "Poi Iv Stand",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/poi_iv_stand.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "25252cfb06a846aa8186323e38b70bb0e47d7e4e022c6b802a750cf6b50710a6"
+    },
+    {
+      "id": "poi_lecture_desks",
+      "name": "Poi Lecture Desks",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/poi_lecture_desks.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "b849faece3873147bbbdd25907c37a8f95fe7b6d80b0d3fe865c6d3428bfb1e0"
+    },
+    {
+      "id": "poi_mall_display",
+      "name": "Poi Mall Display",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/poi_mall_display.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "dd8235d7c21e3667f41e447c3637bff36a5e2d91181f8e9fe8dd33747c5455b7"
+    },
+    {
+      "id": "poi_patient_monitor",
+      "name": "Poi Patient Monitor",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/poi_patient_monitor.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "ce35ca5544a5273fc33a3a9991fc560784459f5de12e4b7a14c94267242d4a35"
+    },
+    {
+      "id": "poi_police_cell",
+      "name": "Poi Police Cell",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/poi_police_cell.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "ae45acfb48fbf684ef2d8cc0aa7bce6bdc2e45ee76d57cc8a6e9436c79a97fb5"
+    },
+    {
+      "id": "poi_police_counter",
+      "name": "Poi Police Counter",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/poi_police_counter.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "01e0b05a995e587d7976723525435f87a1b62c31df89e761185c462e7006fd0d"
+    },
+    {
+      "id": "poi_radio_mast",
+      "name": "Poi Radio Mast",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/poi_radio_mast.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "a6c16581dda5f282ed26cbfb01faea9ac1706b125e48f952463f28bdd7c3b5e9"
+    },
+    {
+      "id": "poi_wheelchair",
+      "name": "Poi Wheelchair",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/poi_wheelchair.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "3e49bf8809bb1d9355e55232edb6e3e231c5dcf71762c543918a4aaf63a7e1d6"
+    },
+    {
+      "id": "poi_whiteboard",
+      "name": "Poi Whiteboard",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/poi_whiteboard.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "649bca78b521ae68802794d80fa94a78ed757b22d5981610cc69f3a6250de00f"
+    },
+    {
+      "id": "prop_bed_timber",
+      "name": "Prop Bed Timber",
+      "assetsPath": "ASSETS/MODELOS_3D/MUEBLES/prop_bed_timber.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "d1dca54ae11c7ac0793fb8f574a29329d83cde653c734c0e2955125105b4d0d0"
+    },
+    {
+      "id": "prop_campfire",
+      "name": "Prop Campfire",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/prop_campfire.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "1f48868f2127b154390aca8882360f90be3d45261cf9fd4877af1489da179e8e"
+    },
+    {
+      "id": "prop_desk",
+      "name": "Prop Desk",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/prop_desk.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "0329d72f6b08d7e693ba91f51741279b8ee4a273aaa4a172ca2b1ad72ba0173c"
+    },
+    {
+      "id": "prop_filing_cabinet",
+      "name": "Prop Filing Cabinet",
+      "assetsPath": "ASSETS/MODELOS_3D/MUEBLES/prop_filing_cabinet.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "8dadeff2fb90622d1bca0504085cda26917a9eaa66f9eccbab7bb7b8310b0fa0"
+    },
+    {
+      "id": "prop_plank_floor",
+      "name": "Prop Plank Floor",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/prop_plank_floor.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "68be30f66b636314bf763bd0f812c0a61d640f56aafa1d195b7eed5549641447"
+    },
+    {
+      "id": "prop_shelter_foundation",
+      "name": "Prop Shelter Foundation",
+      "assetsPath": "ASSETS/MODELOS_3D/OBJETOS/prop_shelter_foundation.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "e1454579e658afdcfd8a6292c93d8b2cfcb16a031bf417ad26d78c3c3a24abd1"
+    },
+    {
+      "id": "prop_wardrobe",
+      "name": "Prop Wardrobe",
+      "assetsPath": "ASSETS/MODELOS_3D/MUEBLES/prop_wardrobe.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "a431cd09e1b86d1fc1fe92eec35dd5bcb3a10d57d03ef7b1018dc3db54824720"
+    },
+    {
+      "id": "veh_ambulance",
+      "name": "Veh Ambulance",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_ambulance.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "64807cf8a9ae3491936dcdba2fd87f8c22b4980d6bed266a3e9e8ca3bb4ddc5f"
+    },
+    {
+      "id": "veh_bicycle",
+      "name": "Veh Bicycle",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_bicycle.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "28b384feb957efd120422d9a160a300bf0bfd269c626b30b95c17778cb2127d2"
+    },
+    {
+      "id": "veh_city_car",
+      "name": "Veh City Car",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_city_car.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "6246ac14c89d41c31714cd3524c3e07d5270ad63038bfc38a8d7fbd6435c4877"
+    },
+    {
+      "id": "veh_fuel_tanker",
+      "name": "Veh Fuel Tanker",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_fuel_tanker.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "abffe2aa8a2b3fdc85a9b44fc88fd4d1974ef72cb50715f948f97f6776fbd93d"
+    },
+    {
+      "id": "veh_military_apc",
+      "name": "Veh Military Apc",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_military_apc.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "7476b462010f9f7fe42e761df56cf953b97f1475427c00264a06bd8fe4ed2c3d"
+    },
+    {
+      "id": "veh_motorcycle_adv",
+      "name": "Veh Motorcycle Adv",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_motorcycle_adv.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "e6bd2b03c21fc4d7017e2d5eb6863b60c4190c1f66e79b7cfb31edc8e751ed9f"
+    },
+    {
+      "id": "veh_motorcycle_street",
+      "name": "Veh Motorcycle Street",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_motorcycle_street.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "6fab0c6b4657e91c745ef7ee7e06cd74d7f159f502e70b0fb59d82ddb14e6dff"
+    },
+    {
+      "id": "veh_pickup_truck",
+      "name": "Veh Pickup Truck",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_pickup_truck.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "e4142ccc801e535b2022e8d49f13ac682e5d18587ec26e7863a9789135c535ed"
+    },
+    {
+      "id": "veh_saloon_car",
+      "name": "Veh Saloon Car",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_saloon_car.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "1fc53f2ba300dcc17a3b6e1514afaaab2aa0fb3b695fea0d780864b9fbf52fbb"
+    },
+    {
+      "id": "veh_suv_4x4",
+      "name": "Veh Suv 4X4",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_suv_4x4.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "d5ed566aabcc24d301755631faed59bd5c75cf265e0dd60c1dc73f44ef419638"
+    },
+    {
+      "id": "wpn_assault_carbine",
+      "name": "Wpn Assault Carbine",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_assault_carbine.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "f300c114d52b970733d8df575d3a68ab6a00d5b65d6e35a14962523bef053549"
+    },
+    {
+      "id": "wpn_battle_rifle",
+      "name": "Wpn Battle Rifle",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_battle_rifle.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "d653589d1d772766dfa42a5062149dc56f5d5c388f4ce0668dbda336ce2f8726"
+    },
+    {
+      "id": "wpn_bolt_sniper",
+      "name": "Wpn Bolt Sniper",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_bolt_sniper.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "88aace478a634dc6b35c97a0a9ad6b35fde82c8496458258861459fec55ef841"
+    },
+    {
+      "id": "wpn_combat_knife",
+      "name": "Wpn Combat Knife",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_combat_knife.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "1a43b2d2082b7d24b6cbbeb287d898abeb78931e459a9dc43d5e7f256ec49c24"
+    },
+    {
+      "id": "wpn_compact_pistol",
+      "name": "Wpn Compact Pistol",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_compact_pistol.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "7c4327b069f555705285ed6e7c6f42e11f5a87eb18c2e21317c53d168cb69c12"
+    },
+    {
+      "id": "wpn_crowbar",
+      "name": "Wpn Crowbar",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_crowbar.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "028f50aae8bb6569bda63f7da091e4346860b3626224d7b204e661ea68ee3c19"
+    },
+    {
+      "id": "wpn_dmr",
+      "name": "Wpn Dmr",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_dmr.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "304942614911a2a34b68005e9fb4ab430ae4ae671eae28be6b6723cbc64eb243"
+    },
+    {
+      "id": "wpn_fire_axe",
+      "name": "Wpn Fire Axe",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_fire_axe.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "4d5d02a316137929f391d36b60af2959ec5594aa23e180546aa040eddae13399"
+    },
+    {
+      "id": "wpn_machete",
+      "name": "Wpn Machete",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_machete.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "bca513ea86d59825920bfa1e73b02173234b087523ede3d14fc0d6c23b91e139"
+    },
+    {
+      "id": "wpn_pump_shotgun",
+      "name": "Wpn Pump Shotgun",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_pump_shotgun.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "2623235958ecbc37c925e89037aef4fa8ce528e4fa74dd6ece703559a24f91b0"
+    },
+    {
+      "id": "wpn_revolver",
+      "name": "Wpn Revolver",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_revolver.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "8577b1c45d0eabf484345e17a633003e2062d17a4f0f1b99857f09b3ba51fefa"
+    },
+    {
+      "id": "wpn_service_pistol",
+      "name": "Wpn Service Pistol",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_service_pistol.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "fd36a48747b99c15382e0f7615f54e51c7c5bfe388446054a1c4154c7f3d6b36"
+    },
+    {
+      "id": "wpn_smg",
+      "name": "Wpn Smg",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_smg.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "3dassets.dev",
+      "sha256": "648f6bef7553bc0d4c56c3d65fd39a1f466754ae7161530e923e700b1c579990"
+    },
+    {
+      "id": "tex_aerial_grass_rock_diff",
+      "name": "PBR aerial_grass_rock (diff)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/aerial_grass_rock_diff.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "57b8041bfe0d0f01430e4dbaad45e7ddddf0a9fc97317f90dbc51f7b0d9e1b5d"
+    },
+    {
+      "id": "tex_aerial_grass_rock_nor",
+      "name": "PBR aerial_grass_rock (nor)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/aerial_grass_rock_nor.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "1aa3e23bff453f152e089b9f83aa36b4901651e019f7e2ca01d5331a9bbbda78"
+    },
+    {
+      "id": "tex_aerial_grass_rock_rough",
+      "name": "PBR aerial_grass_rock (rough)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/aerial_grass_rock_rough.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "b9f3f76aba74007f708333c0dbe73c52eb83ea0c4187a13e2e994f888a25114a"
+    },
+    {
+      "id": "tex_aerial_mud_1_diff",
+      "name": "PBR aerial_mud_1 (diff)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/aerial_mud_1_diff.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "7eb832bde081b6729d36920e99a94316d2323b7d155447b4c3ae1192940612b4"
+    },
+    {
+      "id": "tex_aerial_mud_1_nor",
+      "name": "PBR aerial_mud_1 (nor)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/aerial_mud_1_nor.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "dbefc6e9ca6b034f93e909f5ee79443a4ae8674c61ce6c3a69ef2352f0d485cb"
+    },
+    {
+      "id": "tex_aerial_mud_1_rough",
+      "name": "PBR aerial_mud_1 (rough)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/aerial_mud_1_rough.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "92b76a3ea2990bb80ea24caceb7ee4f0eef697730f8740893d40b44f5217855d"
+    },
+    {
+      "id": "tex_aerial_sand_diff",
+      "name": "PBR aerial_sand (diff)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/aerial_sand_diff.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "d5195c44aec087d2a30d3ca3a3fa3458a1898986e0572e9a8043f8245598557a"
+    },
+    {
+      "id": "tex_aerial_sand_nor",
+      "name": "PBR aerial_sand (nor)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/aerial_sand_nor.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "cba74d670a681dfcdd72db72afbcb9879c7ec9f5854adae24cac8da2c432ad99"
+    },
+    {
+      "id": "tex_aerial_sand_rough",
+      "name": "PBR aerial_sand (rough)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/aerial_sand_rough.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "7cccecb1d8d35a5404e1006688e3bd2b6675abe3c95ff26312a872a41d792897"
+    },
+    {
+      "id": "tex_asphalt_04_diff",
+      "name": "PBR asphalt_04 (diff)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/asphalt_04_diff.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "837a78bb1e94864c221f847c85480484e953a9ee958772481dd2c501e18def2e"
+    },
+    {
+      "id": "tex_asphalt_04_nor",
+      "name": "PBR asphalt_04 (nor)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/asphalt_04_nor.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "18b91c2a6d83a8fbaa8d7fe84e80a66bd6451e4ec2774a09bf4429498c8f3912"
+    },
+    {
+      "id": "tex_asphalt_04_rough",
+      "name": "PBR asphalt_04 (rough)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/asphalt_04_rough.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "0e91a8117a8ec8c89e210dcd680186e66058b92028e89a858cc2fbde4bbfe6da"
+    },
+    {
+      "id": "tex_asphalt_ao",
+      "name": "Textura PBR Asphalt (AO)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/asphalt/asphalt_ao.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "c7397b4187c53203592c68d1d52ce92cc42981c2154b15b9a685f2b5205a260d"
+    },
+    {
+      "id": "tex_asphalt_diff",
+      "name": "Textura PBR Asphalt (Diffuse)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/asphalt/asphalt_diff.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "1aa5ce99f58a625c71d48cfc3e68b65ca85ccb00f39e045c0a928608a0ea25ed"
+    },
+    {
+      "id": "tex_asphalt_disp",
+      "name": "Textura PBR Asphalt (Displacement)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/asphalt/asphalt_disp.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "9e651a0fdb6f9749e9cd7a85b0f470b76c4b1a96837bd7ff30fb5f6bea92d3f1"
+    },
+    {
+      "id": "tex_asphalt_nor",
+      "name": "Textura PBR Asphalt (nor_gl)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/asphalt/asphalt_nor.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "42a1c381b53204e83a982db2864479a30bc127bbdeebb1006f8ee51bff099df3"
+    },
+    {
+      "id": "tex_asphalt_rough",
+      "name": "Textura PBR Asphalt (Rough)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/asphalt/asphalt_rough.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "70ba3edc65525eb4dc366cf010ca7ae0bd34e0251ff0225c2dad627a873d0712"
+    },
+    {
+      "id": "tex_blue_plaster_weathered_diff",
+      "name": "PBR blue_plaster_weathered (diff)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/blue_plaster_weathered_diff.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "76a149dc21c5e53db9a61e7d65e9398fbaa217f9e75b4206695e32a05dc1e2d3"
+    },
+    {
+      "id": "tex_blue_plaster_weathered_nor",
+      "name": "PBR blue_plaster_weathered (nor)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/blue_plaster_weathered_nor.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "f329329b56dfeefee707cf04602148ba799ea4a97f32e3c38edf9f60185471f8"
+    },
+    {
+      "id": "tex_blue_plaster_weathered_rough",
+      "name": "PBR blue_plaster_weathered (rough)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/blue_plaster_weathered_rough.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "ad0f8b5305de367b5c9848c3e28a7954f74ca7ee1f718f78c151d77a30aca411"
+    },
+    {
+      "id": "tex_brick_4_diff",
+      "name": "PBR brick_4 (diff)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/brick_4_diff.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "8b2492a0483446093038c5620dce1fa7c9f66c4824985030b3c95dba77ac0269"
+    },
+    {
+      "id": "tex_brick_4_nor",
+      "name": "PBR brick_4 (nor)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/brick_4_nor.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "214e721922459acfd0353118ca3a39a226c8d3259714e56d6bce6a3c89a1ba66"
+    },
+    {
+      "id": "tex_brick_4_rough",
+      "name": "PBR brick_4 (rough)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/brick_4_rough.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "4d0154dc4178c4792f1f28479657622e85f918136320ca0eabae253ffc36ff76"
+    },
+    {
+      "id": "tex_brick_ao",
+      "name": "Textura PBR Brick (AO)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/brick/brick_ao.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "2545829ad014e9dea1074e47bf110f650a2aec5ac8c6ede38d266f29069bc110"
+    },
+    {
+      "id": "tex_brick_diff",
+      "name": "Textura PBR Brick (Diffuse)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/brick/brick_diff.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "c6800291ac2da9ab9b4be0349f99eb8eec9f020dc06e3d0034d6d8e35905aec7"
+    },
+    {
+      "id": "tex_brick_disp",
+      "name": "Textura PBR Brick (Displacement)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/brick/brick_disp.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "7ed87cfc2bd1fe4c082d8631de84669e31bdb1fc23714218ae31fe9669bd1520"
+    },
+    {
+      "id": "tex_brick_nor",
+      "name": "Textura PBR Brick (nor_gl)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/brick/brick_nor.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "2414088578e50f4c6e59c6ae8752e439bd067afe02935eabf78bb6dd6e7f0da0"
+    },
+    {
+      "id": "tex_brick_rough",
+      "name": "Textura PBR Brick (Rough)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/brick/brick_rough.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "b24185524dd7617ca52d28530c944563a09ffae3e40beb85c2be8b27bf5c7e6f"
+    },
+    {
+      "id": "tex_cement_ao",
+      "name": "Textura PBR Cement (AO)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/cement/cement_ao.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "73561615b62356c88182253ceda65b7956a88332c353952f38a5b46a7c852c21"
+    },
+    {
+      "id": "tex_cement_diff",
+      "name": "Textura PBR Cement (Diffuse)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/cement/cement_diff.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "2adf65fe5b702c8882480b04f1802b81d1e8868a03e7047504f5a77a726fd6ff"
+    },
+    {
+      "id": "tex_cement_disp",
+      "name": "Textura PBR Cement (Displacement)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/cement/cement_disp.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "386979a9fc7b0f6250024c49be25a5933da8904fe4663a2e81b232f050a4818d"
+    },
+    {
+      "id": "tex_cement_nor",
+      "name": "Textura PBR Cement (nor_gl)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/cement/cement_nor.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "531084848f6cfa994eb168cd3f8d1d0ffc0864f7998256f4deaa972f70aba304"
+    },
+    {
+      "id": "tex_cement_rough",
+      "name": "Textura PBR Cement (Rough)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/cement/cement_rough.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "e3f3f06e067452216c37b2ed168368acccde273537db337a4308fb8efabec5fc"
+    },
+    {
+      "id": "tex_cloth_ao",
+      "name": "Textura PBR Cloth (AO)",
+      "assetsPath": "ASSETS/TEXTURAS/PBR/cloth/cloth_ao.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "b8495b14c1b94a3e4a68671db96184c8d31dff6dd92370636645db8c303d6097"
+    },
+    {
+      "id": "tex_cloth_diff",
+      "name": "Textura PBR Cloth (Diffuse)",
+      "assetsPath": "ASSETS/TEXTURAS/PBR/cloth/cloth_diff.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "d6d0254e2c90768482b0be8cfdc16e18117acc92bad00d406fd4b9be24facdec"
+    },
+    {
+      "id": "tex_cloth_disp",
+      "name": "Textura PBR Cloth (Displacement)",
+      "assetsPath": "ASSETS/TEXTURAS/PBR/cloth/cloth_disp.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "56d483a6b5193e322dbd20cc1f800d32deb88b12b061b55e14262f1b27e79b8e"
+    },
+    {
+      "id": "tex_cloth_nor",
+      "name": "Textura PBR Cloth (nor_gl)",
+      "assetsPath": "ASSETS/TEXTURAS/PBR/cloth/cloth_nor.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "de0e9c5ed5cce7dacd50a67be16c6d8b8dc036907638e3702729c2f60296094e"
+    },
+    {
+      "id": "tex_cloth_rough",
+      "name": "Textura PBR Cloth (Rough)",
+      "assetsPath": "ASSETS/TEXTURAS/PBR/cloth/cloth_rough.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "51b971b7e83d733d88940be2a417c6ce8ea3a82c27a7cb3525f4bacc97aad2b7"
+    },
+    {
+      "id": "tex_concrete_ao",
+      "name": "Textura PBR Concrete (AO)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/concrete/concrete_ao.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "2e6d65820b9786d7a86061d8b70d2194d4bd8732d5559121feebf9648eb90c75"
+    },
+    {
+      "id": "tex_concrete_diff",
+      "name": "Textura PBR Concrete (Diffuse)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/concrete/concrete_diff.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "d3ec34d5eea2fe9cba9e9e11787488c49be6610dd8a07460ad310960eac60f24"
+    },
+    {
+      "id": "tex_concrete_disp",
+      "name": "Textura PBR Concrete (Displacement)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/concrete/concrete_disp.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "31a0ee277e28c2abc71db6f0966955bfa3a41dd97d1fc5af68e0f0519290cff7"
+    },
+    {
+      "id": "tex_concrete_nor",
+      "name": "Textura PBR Concrete (nor_gl)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/concrete/concrete_nor.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "ec6cf4d4535c873b549fd5ec501ac48bfab3dbb72cc4953ee8f134aa8f02c521"
+    },
+    {
+      "id": "tex_concrete_rough",
+      "name": "Textura PBR Concrete (Rough)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/concrete/concrete_rough.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "9749bdf9f44c622df979a3ce13444dea04ee8fdcf8109651ac02843bf5297aab"
+    },
+    {
+      "id": "tex_corrugated_iron_02_diff",
+      "name": "PBR corrugated_iron_02 (diff)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/corrugated_iron_02_diff.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "7a7b43099d015c1b08ebb175da5965caeae44b86de65a727b3fffa20a7c69a93"
+    },
+    {
+      "id": "tex_corrugated_iron_02_nor",
+      "name": "PBR corrugated_iron_02 (nor)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/corrugated_iron_02_nor.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "9743c93668689c36a67e9c4dc8d6a0870fe91202f82dcdaf70ddc330c12f9ecb"
+    },
+    {
+      "id": "tex_corrugated_iron_02_rough",
+      "name": "PBR corrugated_iron_02 (rough)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/corrugated_iron_02_rough.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "56ec8d8b04bac56b5d85ee2f35256b7b00d8c7a0ef13e6791cdabc5c05ed2f4b"
+    },
+    {
+      "id": "tex_dirt_ao",
+      "name": "Textura PBR Dirt (AO)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/dirt/dirt_ao.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "bd1a4cc8a4799a9861acdd8a569ec55390416c668b0886bd6b49ac092b455b07"
+    },
+    {
+      "id": "tex_dirt_diff",
+      "name": "Textura PBR Dirt (Diffuse)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/dirt/dirt_diff.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "058b6f12493305ec6b47cb5ea77f013c9e7e58216b34af3700a3d3d7d821732d"
+    },
+    {
+      "id": "tex_dirt_disp",
+      "name": "Textura PBR Dirt (Displacement)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/dirt/dirt_disp.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "9b67555e1a95954b496de3c993c92304d36f198cd310f73a0532b10e54c177d2"
+    },
+    {
+      "id": "tex_dirt_nor",
+      "name": "Textura PBR Dirt (nor_gl)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/dirt/dirt_nor.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "9ca6f68d25599c98ba5e594df221f5653d93faceda1ba26a0babb1143e8c615f"
+    },
+    {
+      "id": "tex_dirt_rough",
+      "name": "Textura PBR Dirt (Rough)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/dirt/dirt_rough.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "c6d5891f090554c8f51172b2c4056f490ab1ed1a69127f1f876f9d58c46f0f23"
+    },
+    {
+      "id": "tex_glass_diff",
+      "name": "PBR Vidrio/Fachada Albedo",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/glass/glass_diff.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "4e0aca5797c390bba9efd80a589b9569a3efb5cd22cfbb2780fc6ef811181736"
+    },
+    {
+      "id": "tex_glass_metalness",
+      "name": "PBR Vidrio/Fachada Metallic",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/glass/glass_metalness.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "ca2fc33029ca9f0000969bde3e2160bd1506256e5ad29e907b99dba75f9b7796"
+    },
+    {
+      "id": "tex_glass_nor",
+      "name": "PBR Vidrio/Fachada Normal",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/glass/glass_nor.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "1ac56b097fef1a042610914f3a319bdc28f93bd523b01239bccb746faf172000"
+    },
+    {
+      "id": "tex_glass_rough",
+      "name": "PBR Vidrio/Fachada Roughness",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/glass/glass_rough.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "1bc7ae78aec982f296b470a697d340494e6a9575832a42915a3043c0cc2de9dd"
+    },
+    {
+      "id": "tex_grass_ao",
+      "name": "Textura PBR Grass (AO)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/grass/grass_ao.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "4ad3b0c6d03f3a427a2195c115bb3a9c05924383d04309c7f2b1b14086aa4b9d"
+    },
+    {
+      "id": "tex_grass_disp",
+      "name": "Textura PBR Grass (Displacement)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/grass/grass_disp.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "c2eb4b602346c28c1641b9976704e177542cca0452d5d96900c790cb58685d46"
+    },
+    {
+      "id": "tex_metal_diff",
+      "name": "PBR Metal Albedo",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/metal/metal_diff.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "037dd5c4cd6edd3ed3499dd92306e1643b2ebff435cb64d6af4cd901f1b6be88"
+    },
+    {
+      "id": "tex_metal_metalness",
+      "name": "PBR Metal Metallic",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/metal/metal_metalness.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "b76d1f2fada5d349e4fadb5f02ec2b0e6dde90d1340f1f63bb28c574e6cd9175"
+    },
+    {
+      "id": "tex_metal_nor",
+      "name": "PBR Metal Normal",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/metal/metal_nor.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "29c0604a39fa72d023f2878fa15c057ac1411df0b315485afc0cc0f247c1b6c3"
+    },
+    {
+      "id": "tex_metal_rough",
+      "name": "PBR Metal Roughness",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/metal/metal_rough.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "ee5b95a55af3b9c2f01351e00a14899fc56a06cb3610ac0fb041a8cc4af0f594"
+    },
+    {
+      "id": "tex_rock_face_diff",
+      "name": "PBR rock_face (diff)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/rock_face_diff.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "cce4b50517161264bdef196f5e247e328ca3739083cd6044ad3cc54d88cb82e2"
+    },
+    {
+      "id": "tex_rock_face_nor",
+      "name": "PBR rock_face (nor)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/rock_face_nor.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "e2682e1286c8b6aca7e01ba7b8fe1726cb6606042b9ee70d097aa67470d410ef"
+    },
+    {
+      "id": "tex_rock_face_rough",
+      "name": "PBR rock_face (rough)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/rock_face_rough.jpg",
+      "license": "CC0-1.0",
+      "sourcePage": "polyhaven.com",
+      "sha256": "70ddfc5d7f292909d18ad56dbb1ff7c3a65809dc031854356c7a6978cb446219"
+    },
+    {
+      "id": "tex_sand_ao",
+      "name": "Textura PBR Sand (AO)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/sand/sand_ao.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "b3d67546680a0ec2ee9feca32240c0bd3347c8f41353e12f6c98c3520a941814"
+    },
+    {
+      "id": "tex_sand_disp",
+      "name": "Textura PBR Sand (Displacement)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/sand/sand_disp.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "198c0b945961b4c04e06b1386da65a4873eda6dcc051d03aed10005e85f8a385"
+    },
+    {
+      "id": "tex_skin_diff",
+      "name": "PBR Piel/Cuero Albedo",
+      "assetsPath": "ASSETS/TEXTURAS/PBR/skin/skin_diff.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "b7ba6926f368acca24842a29f7db81115470ed609dfa2a2fdc65f4b11f410763"
+    },
+    {
+      "id": "tex_skin_nor",
+      "name": "PBR Piel/Cuero Normal",
+      "assetsPath": "ASSETS/TEXTURAS/PBR/skin/skin_nor.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "dec297aec6612f2c882d6996effa4fefd8b434aa6be9091c28441ea8a76c3a82"
+    },
+    {
+      "id": "tex_skin_rough",
+      "name": "PBR Piel/Cuero Roughness",
+      "assetsPath": "ASSETS/TEXTURAS/PBR/skin/skin_rough.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "9dbfb9c1deae9bbdf798cfe01f852be8cd42c3fc404eca46613340b789a73c0b"
+    },
+    {
+      "id": "tex_stone_ao",
+      "name": "Textura PBR Stone (AO)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/stone/stone_ao.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "d81efe8e9c331461a649e463e5fbe68af9d531c9c39bc35ec17d0852e7a9881f"
+    },
+    {
+      "id": "tex_stone_diff",
+      "name": "Textura PBR Stone (Diffuse)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/stone/stone_diff.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "78eae8ce6209f79417a15ba863fe828f983c22f7e63a9ee3ef504a0062a05ea9"
+    },
+    {
+      "id": "tex_stone_disp",
+      "name": "Textura PBR Stone (Displacement)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/stone/stone_disp.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "d19f27effd0cf07d40630169488cb657358881509d2c35a6bad6a1123acf0581"
+    },
+    {
+      "id": "tex_stone_nor",
+      "name": "Textura PBR Stone (nor_gl)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/stone/stone_nor.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "52776374a8f64aaa8334a87ef8484048baa6f689428a9f8b812004871417ef3e"
+    },
+    {
+      "id": "tex_stone_rough",
+      "name": "Textura PBR Stone (Rough)",
+      "assetsPath": "ASSETS/TEXTURAS/TERRENOS/stone/stone_rough.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "02209fc6bb56673585fa29ab78f96651975317839292c31a96844ab7d90a413d"
+    },
+    {
+      "id": "tex_water_diff",
+      "name": "PBR Agua/Superficie Húmeda Albedo",
+      "assetsPath": "ASSETS/TEXTURAS/PBR/water/water_diff.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "359e668b01e4ccfbb57df33a951223440cf685b046c096f3a0fd383ad1a8d0b3"
+    },
+    {
+      "id": "tex_water_nor",
+      "name": "PBR Agua/Superficie Húmeda Normal",
+      "assetsPath": "ASSETS/TEXTURAS/PBR/water/water_nor.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "c0ed9d96f6384d65b84efaa7d7d159f44bce47df512124c77906a8bb6add8976"
+    },
+    {
+      "id": "tex_water_rough",
+      "name": "PBR Agua/Superficie Húmeda Roughness",
+      "assetsPath": "ASSETS/TEXTURAS/PBR/water/water_rough.jpg",
+      "license": "CC0 1.0 (ambientCG)",
+      "sourcePage": "ambientcg.com",
+      "sha256": "8da94aa0dfcb73cd33d3da472921d41fe404f7b77480a6629eeddfd310591374"
+    },
+    {
+      "id": "tex_wood_ao",
+      "name": "Textura PBR Wood (AO)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/wood/wood_ao.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "52c7b7fc1f9024f740598f4368520b933e674bee4187d1b37e67248935b9bb28"
+    },
+    {
+      "id": "tex_wood_diff",
+      "name": "Textura PBR Wood (Diffuse)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/wood/wood_diff.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "abc46d8e3163d911220f4ec3a4043b68d2b0c6d750513f80871211acfefb2a98"
+    },
+    {
+      "id": "tex_wood_disp",
+      "name": "Textura PBR Wood (Displacement)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/wood/wood_disp.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "054517a8996fc361cbc390250af27d3b45941213738b18462db16ae23c7649f7"
+    },
+    {
+      "id": "tex_wood_nor",
+      "name": "Textura PBR Wood (nor_gl)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/wood/wood_nor.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "3d1c6f098b66d93e52071b41834dd14a424d8cd2f7c4130c62dc062acfa65011"
+    },
+    {
+      "id": "tex_wood_rough",
+      "name": "Textura PBR Wood (Rough)",
+      "assetsPath": "ASSETS/TEXTURAS/MATERIALES/wood/wood_rough.jpg",
+      "license": "CC0 1.0 (PolyHaven)",
+      "sourcePage": "polyhaven.com",
+      "sha256": "4e9ea9962a7e8b69057937e6723c4b0134b949c1ee5cdb5f3687a54113027b09"
+    },
+    {
+      "id": "icon_backpack",
+      "name": "Icono Mochila",
+      "assetsPath": "ASSETS/INTERFAZ/icon_backpack.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "6036f15b66931d8770a4d202c93fbf0a5036f40e582dc303204b637cb2617b08"
+    },
+    {
+      "id": "icon_car",
+      "name": "Icono Vehículo",
+      "assetsPath": "ASSETS/INTERFAZ/icon_car.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "e26d02375e4e2693ac59c84ea7ff1740218b400fd905aa6736c083e76850aa2c"
+    },
+    {
+      "id": "icon_compass",
+      "name": "Icono Brújula / Mapa",
+      "assetsPath": "ASSETS/INTERFAZ/icon_compass.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "beb88d002e3f2e3759a41c626ff67f52b9d92d70605a24e8e8d3ea9915208f20"
+    },
+    {
+      "id": "icon_health",
+      "name": "Icono Salud",
+      "assetsPath": "ASSETS/INTERFAZ/icon_health.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "38ab738016b85e5fba64c1a47df153c9990305a95237d098f2726f6ae17f9b73"
+    },
+    {
+      "id": "icon_helicopter",
+      "name": "Icono Helicóptero",
+      "assetsPath": "ASSETS/INTERFAZ/icon_helicopter.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "2876790507ee94473404741e9ff83a67aadf0bbf2767ef33d744071044df3721"
+    },
+    {
+      "id": "icon_helmet",
+      "name": "Icono Casco",
+      "assetsPath": "ASSETS/INTERFAZ/icon_helmet.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "e01c9f3989d8680677a2a71009fe44f9a79413e237cfce84698a1189eac1a5dd"
+    },
+    {
+      "id": "icon_hunger",
+      "name": "Icono Hambre",
+      "assetsPath": "ASSETS/INTERFAZ/icon_hunger.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "928b0da10545fc2a8b373878aaabdaed0c9c339d25f2fcf3a2888a3f3a6e7950"
+    },
+    {
+      "id": "icon_medkit",
+      "name": "Icono Botiquín",
+      "assetsPath": "ASSETS/INTERFAZ/icon_medkit.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "b235669e23d9b5b4c4c9d0bfa0d1154dace7e47152b5e9655028a974cc7a7326"
+    },
+    {
+      "id": "icon_pistol",
+      "name": "Icono Pistola",
+      "assetsPath": "ASSETS/INTERFAZ/icon_pistol.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "3012209c59b49332105f19ae01b4ee763359b32fd2a2b90b49c6e2982e8bf0d8"
+    },
+    {
+      "id": "icon_rain",
+      "name": "Icono Lluvia / Tormenta",
+      "assetsPath": "ASSETS/INTERFAZ/icon_rain.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "a7355caed7566da5ede7f0c2580f7d4a32cf188d9f97692ec52d324a1c4b25f2"
+    },
+    {
+      "id": "icon_rifle",
+      "name": "Icono Rifle",
+      "assetsPath": "ASSETS/INTERFAZ/icon_rifle.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "e466496c3406f3b0858a0dc41ec5377525a1b769ce312ea02e2bc5a4743c674d"
+    },
+    {
+      "id": "icon_skull",
+      "name": "Icono Bajas / Peligro",
+      "assetsPath": "ASSETS/INTERFAZ/icon_skull.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "a7476adb3ee3894212990151a6110143df237263a85992d5eb2d1b69004b0bb0"
+    },
+    {
+      "id": "icon_sleep",
+      "name": "Icono Energía / Sueño",
+      "assetsPath": "ASSETS/INTERFAZ/icon_sleep.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "132fff7f2222a6ffb5017f4049d556c2997f7dd40f3d2c4ef0f7b02924eb6309"
+    },
+    {
+      "id": "icon_water",
+      "name": "Icono Sed / Agua",
+      "assetsPath": "ASSETS/INTERFAZ/icon_water.svg",
+      "license": "CC-BY 3.0 (Game-Icons.net)",
+      "sourcePage": "game-icons.net",
+      "sha256": "90b5e5a161c83fe535d0a1abfec4c85efc69a5206d89b478295947d7cfeb30fa"
+    },
+    {
+      "id": "veh_air_ambulance_helicopter",
+      "name": "Helicóptero Médico de Rescate",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_air_ambulance_helicopter.glb",
+      "license": "CC0 1.0 (mint.gg)",
+      "sourcePage": "mint.gg",
+      "sha256": "9cc027747dc4bf2adb8768ccd5e1d038eb58712abe194d603ac029d2dd40f3fd"
+    },
+    {
+      "id": "veh_amphibious_seaplane",
+      "name": "Hidroavión Costero",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_amphibious_seaplane.glb",
+      "license": "CC0 1.0 (mint.gg)",
+      "sourcePage": "mint.gg",
+      "sha256": "6106a023e9fe01a9975503661d1be200e6df6c5f41335fb4e079311e2d79ca4f"
+    },
+    {
+      "id": "veh_attack_helicopter",
+      "name": "Helicóptero Táctico de Combate",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_attack_helicopter.glb",
+      "license": "CC0 1.0 (mint.gg)",
+      "sourcePage": "mint.gg",
+      "sha256": "a5873530d2aef0fc725c82d85e9bcbcf6a93df6cfe38b6e71a68dfddc143e6dd"
+    },
+    {
+      "id": "veh_cargo_plane",
+      "name": "Avión de Carga Militar",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_cargo_plane.glb",
+      "license": "CC0 1.0 (mint.gg)",
+      "sourcePage": "mint.gg",
+      "sha256": "c1388f00dd5fe6fb8684bbcce12c080871eeb643a39ca68da391328717c9ca1b"
+    },
+    {
+      "id": "mint_1980s_square_body_pickup",
+      "name": "1980S Square Body Pickup",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/mint_1980s_square_body_pickup.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "bc55083870991a86f2d81251ee831f25cf54d3439956a03d24bfacfb147cd0e2"
+    },
+    {
+      "id": "mint_armored_black_suv",
+      "name": "Armored Black Suv",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/mint_armored_black_suv.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "5f58e968479d4d9134baf745a07c2f62207b4aeab6b498dfae2913c35bf6e333"
+    },
+    {
+      "id": "mint_armored_personnel_carrier",
+      "name": "Armored Personnel Carrier",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/mint_armored_personnel_carrier.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "e17cc406371caf99df4241b9f1bdbd1f5f4d4f281379bf9479675ce4ec6d04b8"
+    },
+    {
+      "id": "mint_army_cargo_truck",
+      "name": "Army Cargo Truck",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/mint_army_cargo_truck.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "629cf023d02ce360361744d3b33e1ab37286a56a10b9ed64823ee74ffe2be196"
+    },
+    {
+      "id": "mint_black_and_white_police_car",
+      "name": "Black And White Police Car",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/mint_black_and_white_police_car.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "b9d921a9300f9b438a162316a1c68b251447e0993f55035fd258341b742dea99"
+    },
+    {
+      "id": "mint_box_ambulance_truck",
+      "name": "Box Ambulance Truck",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/mint_box_ambulance_truck.glb",
+      "license": "CC0-1.0",
+      "sourcePage": "mint.gg",
+      "sha256": "e8507c1f6a1e1af7f8fa4d52f14fe89acb585cfc9d94b9c07203486ec58d870f"
+    },
+    {
+      "id": "vfx_explosion_sheet",
+      "name": "Sprite Explosión Volumétrica",
+      "assetsPath": "ASSETS/EFECTOS/EXPLOSIONES/vfx_explosion_sheet.png",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "cb828967d849c932b7ba645cdccf316540790e36ebf278fc689be21501a9facc"
+    },
+    {
+      "id": "vfx_fire_sprite",
+      "name": "Sprite Fuego Realista",
+      "assetsPath": "ASSETS/EFECTOS/FUEGO/vfx_fire_sprite.png",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "c3dba736f2866e5abd7008f5aae4f548c0a8ebaf61894f75071fe337d2c5b1bc"
+    },
+    {
+      "id": "vfx_lightning",
+      "name": "Textura Rayo / Relámpago",
+      "assetsPath": "ASSETS/EFECTOS/CLIMA/vfx_lightning.jpg",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "2e5ece1e788f3ca9b9fbe6e0ade100b50b267da3c68fe3c6bfc83b569ca1e365"
+    },
+    {
+      "id": "vfx_particles_pack",
+      "name": "Sprites Partículas (Chispas/Agua/Nieve)",
+      "assetsPath": "ASSETS/EFECTOS/PARTICULAS/vfx_particles_pack.png",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "096c6c565f5053e075224297ab6c4fe00500877a90d4a0060a3d8e5b5a8e832d"
+    },
+    {
+      "id": "vfx_smoke_sheet",
+      "name": "Sprite Humo y Polvo",
+      "assetsPath": "ASSETS/EFECTOS/HUMO/vfx_smoke_sheet.png",
+      "license": "CC0 1.0 (OpenGameArt)",
+      "sourcePage": "opengameart.org",
+      "sha256": "553509e6bf075fd6e32d934196b33103ac352e6fd5dbc98b4eb3b57be1d1d1d0"
+    },
+    {
+      "id": "wpn_vinish_assault_rifle",
+      "name": "Rifle de Asalto Realista",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_vinish_assault_rifle.glb",
+      "license": "CC-BY 4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "4a3f10e8472f39345561cd9f609ee56dcfcd66a089a58675906268aa6ea39751"
+    },
+    {
+      "id": "wpn_vinish_pistol",
+      "name": "Pistola Táctica Realista",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_vinish_pistol.glb",
+      "license": "CC-BY 4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "e6f7edee81f0edb16a191e563d8a4081dde058cb6c112981471e516783da2351"
+    },
+    {
+      "id": "wpn_vinish_rocket_launcher",
+      "name": "Lanzacohetes Antitanque",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_vinish_rocket_launcher.glb",
+      "license": "CC-BY 4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "550251de88075b82a890c2a884aa711230243c162f8f99b08281ddd1a47530a7"
+    },
+    {
+      "id": "wpn_vinish_sniper_rifle",
+      "name": "Rifle Francotirador Realista",
+      "assetsPath": "ASSETS/MODELOS_3D/ARMAS/wpn_vinish_sniper_rifle.glb",
+      "license": "CC-BY 4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "b5e15b297849220162274a54a61bb99e67c6a70338cde4f4a697b8b7822851ab"
+    },
+    {
+      "id": "world_regions_v2",
+      "name": "Mapa Multirregión Isla CAOS",
+      "assetsPath": "ASSETS/CATALOGOS/world_regions.json",
+      "license": "OND-S",
+      "sourcePage": "ond-s",
+      "sha256": "ecadeb6119637a4376daf85e762b6d140076926902f6f41449b97a30b2bc41d4"
+    },
+    {
+      "id": "bld_stone_arch_bridge",
+      "name": "Puente de Arcos de Piedra",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/bld_stone_arch_bridge.glb",
+      "license": "CC0 1.0 (mint.gg)",
+      "sourcePage": "mint.gg",
+      "sha256": "16bbbcafbd91f20cbd18b085c449901101d21ec97b890a720f617373c3d8335d"
+    },
+    {
+      "id": "city_apartment_block",
+      "name": "Edificio Residencial Urbano Completo",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_apartment_block.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "386c9c2ebf48df07a605287c4fa1d8fc7095c20b57fa059da0a879df0f784e64"
+    },
+    {
+      "id": "city_bank_corner",
+      "name": "Banco Esquinero Saqueado",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_bank_corner.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "7b0ddf1693776bfdff9807c24a5c8faaa9abeea4c0cfe3640f05f905cb2a6927"
+    },
+    {
+      "id": "city_burned_bus",
+      "name": "Autobús Urbano Incendiado",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_burned_bus.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "1a775acb77f9554b6560d3185708906a1fb96b0ad123c341711bb14fe773be8c"
+    },
+    {
+      "id": "city_burned_cars",
+      "name": "Chatarra de Vehículos Destruidos",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_burned_cars.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "d4254f61ffc433fe1014c706e30c9760dd0c166b715cac4ef2269d85158f89d4"
+    },
+    {
+      "id": "city_harbour_lighthouse",
+      "name": "Faro y Fuerte Costero del Puerto",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_harbour_lighthouse.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "99a397c97e23a09085676ad628dad4632f075274a16a15f907dab047789573f9"
+    },
+    {
+      "id": "city_havana_colonial",
+      "name": "Edificio Colonial Latinoamericano Completo",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_havana_colonial.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "e65c27852ede6fd6b7d5218fb079a2a4b3f6e2a2d8d79788181dec478469838f"
+    },
+    {
+      "id": "city_havana_townhouse",
+      "name": "Casa Urbana Colonial de Dos Pisos",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_havana_townhouse.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "53e3b0efafc8cd9c73cf3e6c1faaeac787d821c2b3b5fd1d8dfafb4590bad489"
+    },
+    {
+      "id": "city_hospital_main",
+      "name": "Complejo Hospitalario Abandonado",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_hospital_main.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "08ad13144fb20c3ca1d49262783aaf030303ce409222ea1d1e82313989bbe18a"
+    },
+    {
+      "id": "city_hospital_reception",
+      "name": "Recepción de Hospital Saqueado",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_hospital_reception.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "bf0594b417fba19dff18cab2172f9b710a751f187cb4b1022b8a5f223ade891f"
+    },
+    {
+      "id": "city_hospital_ward",
+      "name": "Sala de Hospital Abandonada",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_hospital_ward.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "0b674910a05959ae3625c2ed20b628f568032fa6b0c39e51a8bcfe18e07f51ab"
+    },
+    {
+      "id": "city_plaza_fountain",
+      "name": "Plaza Central Deteriorada",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_plaza_fountain.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "b5d2a07b7b96e59174d365815917f0daea17b2893f7432d8eebcc0ff9a7f0a7b"
+    },
+    {
+      "id": "city_ruined_apartment",
+      "name": "Bloque de Apartamentos en Ruinas",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_ruined_apartment.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "b230f3e153afc3680509fe1120098b3ef6c4ba5f90fe7612bd6da4fb07b9a069"
+    },
+    {
+      "id": "city_shopfront_row",
+      "name": "Hilera de Comercios Abandonados",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_shopfront_row.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "b9e0819c8419e0ce0d3dedf0eda7dab23f8de09ad4a8e78e02b3db3d17078c5e"
+    },
+    {
+      "id": "city_shopping_arcade",
+      "name": "Centro Comercial y Galería",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_shopping_arcade.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "341b687f499758c44913b4dcc92810373fa09df6152a907417b64ba6408754b8"
+    },
+    {
+      "id": "city_street_barricade",
+      "name": "Barricada Callejera de Concreto",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/city_street_barricade.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "fc95dd2127b2a183cb7a0609f16371f62800ee62ae922890316812adab626432"
+    },
+    {
+      "id": "coast_apartment_block",
+      "name": "Edificio Costero Frente al Mar",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/coast_apartment_block.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "1d41dc1de4fd9064ba733623d9eff61e5beb93c5c73d473a5ea127e9cad9ec3c"
+    },
+    {
+      "id": "coast_beach_camp",
+      "name": "Campamento Costero de Supervivientes",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/coast_beach_camp.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "5aa02c02b372291571ff3ae80a8942a77efc7ed004999762c7d84fcbe85c1869"
+    },
+    {
+      "id": "coast_beach_kiosk",
+      "name": "Quiosco Costero Abandonado",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/coast_beach_kiosk.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "076718a6bf9d8de9349b4fa74414d50a6c70c98c9f245e6309df3a3dcfa5adf8"
+    },
+    {
+      "id": "coast_boat_jetty",
+      "name": "Muelle Pesquero de Madera",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/coast_boat_jetty.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "7f9ea3574d4c6bede54384a5252e6304516ce14e69c51a24b9116217914c0078"
+    },
+    {
+      "id": "coast_bungalows",
+      "name": "Palafitos Sobre el Agua",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/coast_bungalows.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "c99c1136c3287d70c72a1d7958118d1f7924113cf36585a6bf727e148badb26b"
+    },
+    {
+      "id": "coast_lifeguard_tower",
+      "name": "Torre de Vigilancia en Playa",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/coast_lifeguard_tower.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "ec4559700166682f61e6e2e36b2c2ab9902828cc6026250f431a93df7ed6b716"
+    },
+    {
+      "id": "desert_compound",
+      "name": "Caserío Árido de Adobe",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/desert_compound.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "213a223b55c5c57e223dc49db9147103f2cb7e2f04ca67829ad322b150580d7e"
+    },
+    {
+      "id": "desert_radio_mast",
+      "name": "Antena de Comunicaciones",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/desert_radio_mast.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "7ba1091b6830c59ae3f82e6dbe4dfabfcaa31c098dba89807e5e3f1d5274b2ca"
+    },
+    {
+      "id": "jungle_river_dock",
+      "name": "Embarcadero Fluvial en Selva",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/jungle_river_dock.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "b2394749de669fe677dbc677d88d95750d43c20aff66d17a7739a397ae407ee6"
+    },
+    {
+      "id": "jungle_stilt_hut",
+      "name": "Cabaña Elevada en Selva",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/jungle_stilt_hut.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "289a61b6d0380d359a43fe5b28fcd1b6c309f799aa1f6d3f955d39a8056bde6b"
+    },
+    {
+      "id": "mil_barracks",
+      "name": "Cuarteles Militares Abandonados",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mil_barracks.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "de8d1400631069348549185d60e09da07eabd82da5d99f5a8fc9e055e5e33c37"
+    },
+    {
+      "id": "mil_checkpoint",
+      "name": "Retén y Puesto Militar",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mil_checkpoint.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "13bc98d56349af341b3ab3bdf005cb0becab58ab5bf4568bc67757c675a20607"
+    },
+    {
+      "id": "mil_control_tower",
+      "name": "Torre de Control",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mil_control_tower.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "e24c5a7eba0f6376ab1e3e22ada379b6d62e1ea730fa3706401cc32ec99fa8de"
+    },
+    {
+      "id": "mil_guard_tower",
+      "name": "Torre de Vigilancia",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mil_guard_tower.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "e5ab1b5c1f4e1d3c23d06ed8553bf56fd7b9b24696b783c79b2457009f76a805"
+    },
+    {
+      "id": "mil_hangar",
+      "name": "Hangar Militar Abandonado",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mil_hangar.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "642682c4f1fef2520701fd29edc082fdb1f97b17b4db2b8819c92590a884bd62"
+    },
+    {
+      "id": "mil_helipad",
+      "name": "Helipuerto Militar",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mil_helipad.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "0e408e512b18475d893f6a20828983b5e4ca0d4cb8450cce18748c5a7c344806"
+    },
+    {
+      "id": "mil_motor_pool",
+      "name": "Patio de Vehículos Militares",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mil_motor_pool.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "747d8c3b180f4faf80040943f1174d22ddc90ec2a10b57e162d572c2397e2c54"
+    },
+    {
+      "id": "mil_prison_block",
+      "name": "Prisión y Comisaría Fortificada",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/mil_prison_block.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "700dbde5af5735cf8e8078834c7328e016ac6f0969e3d770716108957ce70020"
+    },
+    {
+      "id": "nat_island_waterfall",
+      "name": "Cascada y Acantilado de la Isla",
+      "assetsPath": "ASSETS/MODELOS_3D/NATURALEZA/nat_island_waterfall.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "0ee590d1c3a1b5713d57a5747c34e539c57efdfa3d859b2c18b83af80db254b4"
+    },
+    {
+      "id": "port_container_stack",
+      "name": "Contenedores Portuarios",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/port_container_stack.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "c3fb30261bfe7e416491055278370b4e124055f570acc460a75c4652171ba018"
+    },
+    {
+      "id": "port_crane",
+      "name": "Grúa del Puerto",
+      "assetsPath": "ASSETS/MODELOS_3D/EDIFICIOS/port_crane.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "5a645d7b31557e1ed6e0131cb5a2bf674f34d55c7f8dfaf537a1f3a4408eaf82"
+    },
+    {
+      "id": "veh_classic_car",
+      "name": "Sedán Clásico Latinoamericano",
+      "assetsPath": "ASSETS/MODELOS_3D/VEHICULOS/veh_classic_car.glb",
+      "license": "CC-BY-4.0 (vinish.dev)",
+      "sourcePage": "vinish.dev",
+      "sha256": "498cca571809fce85ca488429f0d603984071393ff0d17041935c6246386f2eb"
+    }
+  ]
+}

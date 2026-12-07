@@ -1,0 +1,69 @@
+{
+  "worldName": "Isla Soberana de San Marcos",
+  "developer": "OND-S",
+  "version": "2.0.0",
+  "islandSizeMeters": 3200,
+  "seaLevelMeters": 0.0,
+  "regions": [
+    {
+      "id": "ciudad_capital",
+      "name": "Nueva Santa Fe (Capital Costera)",
+      "biome": "urban_coastal_ruin",
+      "center": { "x": 0, "z": 20 },
+      "radius": 320,
+      "ambientTempC": 26.5,
+      "danger": "Crítico (Combate Urbano y Saqueo)",
+      "pois": ["Hospital Central", "Estación de Policía", "Banco Nacional", "Centro Comercial", "Universidad Nacional", "Plaza de los Caídos"]
+    },
+    {
+      "id": "barrio_lomas",
+      "name": "Lomas del Mirador (Barrios en Ladera)",
+      "biome": "hillside_barrio",
+      "center": { "x": -480, "z": -10 },
+      "radius": 240,
+      "ambientTempC": 23.0,
+      "danger": "Alto (Emboscadas y Refugios en Azoteas)",
+      "pois": ["Casas Coloniales", "Viviendas en Ladera", "Tienda de Barrio", "Callejones"]
+    },
+    {
+      "id": "montana_andina",
+      "name": "Paso Andino La Cumbre (Base Militar)",
+      "biome": "mountain_jungle_military",
+      "center": { "x": 40, "z": -640 },
+      "radius": 340,
+      "ambientTempC": 12.0,
+      "danger": "Extremo (Armamento Militar Pesado y Niebla)",
+      "pois": ["Base Militar Central", "Aeródromo Abandonado", "Prisión Fortificada", "Cascada de la Cumbre"]
+    },
+    {
+      "id": "playa_puerto",
+      "name": "Puerto Bolívar (Bahía y Muelle)",
+      "biome": "tropical_harbor_coast",
+      "center": { "x": 680, "z": 460 },
+      "radius": 320,
+      "ambientTempC": 30.0,
+      "danger": "Moderado (Embarcaciones y Suministros Portuarios)",
+      "pois": ["Faro del Puerto", "Muelle Pesquero", "Astilleros y Grúas", "Palafitos y Casas de Playa"]
+    },
+    {
+      "id": "sabana_llanos",
+      "name": "Sabana y Selva del Orinoco",
+      "biome": "tropical_plains_river",
+      "center": { "x": 540, "z": -120 },
+      "radius": 360,
+      "ambientTempC": 28.5,
+      "danger": "Moderado (Vehículos, Gasolinera y Ríos)",
+      "pois": ["Gasolinera del Valle", "Embarcadero Fluvial", "Cabañas en Selva", "Finca Rural"]
+    },
+    {
+      "id": "desierto_paraguana",
+      "name": "Dunas de Paraguaná (Península Árida)",
+      "biome": "arid_coastal_desert",
+      "center": { "x": -620, "z": 520 },
+      "radius": 300,
+      "ambientTempC": 37.5,
+      "danger": "Alto (Deshidratación Severa y Terreno Expuesto)",
+      "pois": ["Caserío de Adobe", "Antena de Telecomunicaciones", "Puesto Fronterizo"]
+    }
+  ]
+}

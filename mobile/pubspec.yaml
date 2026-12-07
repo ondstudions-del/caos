@@ -24,8 +24,29 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Rajdhani
+      fonts:
+        - asset: assets/fonts/Rajdhani-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Rajdhani-Bold.ttf
+          weight: 700
   assets:
     - assets/branding/caos_icon.png
+    - assets/icons/icon_backpack.svg
+    - assets/icons/icon_car.svg
+    - assets/icons/icon_compass.svg
+    - assets/icons/icon_health.svg
+    - assets/icons/icon_helicopter.svg
+    - assets/icons/icon_helmet.svg
+    - assets/icons/icon_hunger.svg
+    - assets/icons/icon_medkit.svg
+    - assets/icons/icon_pistol.svg
+    - assets/icons/icon_rain.svg
+    - assets/icons/icon_rifle.svg
+    - assets/icons/icon_skull.svg
+    - assets/icons/icon_sleep.svg
+    - assets/icons/icon_water.svg
     - assets/engine/three.module.min.js
     - assets/engine/GLTFLoader.js
     - assets/engine/SkeletonUtils.js

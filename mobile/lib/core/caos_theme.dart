@@ -28,7 +28,7 @@ class CaosTheme {
         surface: CaosColors.surfaceDark,
         error: CaosColors.crimsonDanger,
       ),
-      fontFamily: 'Roboto',
+      fontFamily: 'Rajdhani',
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: const Color(0xFF0E1217),

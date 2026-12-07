@@ -23,6 +23,17 @@ _release_out/
 _android_out/
 hd_staging/
 hd_upload_flat/
+# Keep ASSETS/CATALOGOS/ and ASSETS/LICENCIAS/ tracked in Git while multimedia binaries are synced from caos-resources-v2 or bundled locally
+ASSETS/MODELOS_3D/
+ASSETS/TEXTURAS/
+ASSETS/AUDIO/
+ASSETS/ANIMACIONES/
+ASSETS/EFECTOS/
+ASSETS/HDRI/
+ASSETS/INTERFAZ/
+ASSETS/FUENTES/
+__pycache__/
+*.pyc
 *.log
 .DS_Store
 Thumbs.db

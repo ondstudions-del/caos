@@ -29,9 +29,9 @@ class MainMenuScreen extends StatefulWidget {
 class _MainMenuScreenState extends State<MainMenuScreen> {
   final Caos3DController _menu3d = Caos3DController();
   int _activeDrawerTab = 0;
-  // 0: Acceso al Mundo, 1: Perfil/Estadísticas, 2: Mochila/Inventario, 3: Amigos/Social,
-  // 4: Economía Jugadores, 5: Propiedades, 6: Configuración
+  // 0: Mundo, 1: Perfil, 2: Mochila, 3: 3D, 4: Amigos, 5: Economía, 6: Propiedades, 7: Configuración, 8: Catálogo
   String _quality = 'high';
+  double _resolutionScale = 1.0;
   int _localBytes = 0;
   bool _modalOpen = false;
   final TextEditingController _duoCodeCtrl = TextEditingController();
@@ -47,10 +47,12 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   Future<void> _loadPrefsAndStorage() async {
     final prefs = await SharedPreferences.getInstance();
     final q = prefs.getString('caos_quality') ?? 'high';
+    final rs = prefs.getDouble('caos_res_scale') ?? 1.0;
     final used = await ResourceSyncService.instance.getLocalStorageUsedBytes();
     if (!mounted) return;
     setState(() {
       _quality = q;
+      _resolutionScale = rs;
       _localBytes = used;
     });
   }
@@ -63,6 +65,11 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
       'appearance': c.appearance.toJson(),
       'backpackId': c.backpackId,
       'equipped': c.equipped,
+    });
+    _menu3d.sendCommand({
+      'action': 'set_quality',
+      'quality': _quality,
+      'resolutionScale': _resolutionScale,
     });
   }
 
@@ -133,7 +140,6 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
             },
           );
 
-    // On Windows WebView2 HWND renders on top of Flutter layers, so split cleanly into non-overlapping columns.
     if (_isWindowsNative) {
       return Scaffold(
         backgroundColor: CaosColors.bgObsidian,
@@ -165,7 +171,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      SizedBox(width: 455, child: _buildActivePanel(acc, char)),
+                      SizedBox(width: 470, child: _buildActivePanel(acc, char)),
                     ],
                   ),
                 ),
@@ -196,13 +202,13 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
                             SizedBox(width: 245, child: _buildNavList()),
                             const SizedBox(width: 14),
                             const Spacer(),
-                            SizedBox(width: 440, height: 420, child: _buildActivePanel(acc, char)),
+                            SizedBox(width: 460, height: 430, child: _buildActivePanel(acc, char)),
                           ],
                         )
                       : Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            SizedBox(height: 295, child: _buildActivePanel(acc, char)),
+                            SizedBox(height: 315, child: _buildActivePanel(acc, char)),
                             const SizedBox(height: 8),
                             _buildCompactBottomNav(),
                           ],
@@ -239,6 +245,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
       (4, Icons.groups_outlined, 'AMIGOS Y SOCIAL'),
       (5, Icons.handshake_outlined, 'ECONOMÍA JUGADORES'),
       (6, Icons.home_work_outlined, 'PROPIEDADES'),
+      (8, Icons.collections_bookmark_outlined, 'CATÁLOGO DE RECURSOS'),
       (7, Icons.settings_outlined, 'CONFIGURACIÓN'),
     ];
     return Container(
@@ -262,7 +269,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
             },
             child: Container(
               margin: const EdgeInsets.symmetric(vertical: 2),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
                 color: sel ? CaosColors.amberAccent.withValues(alpha: 0.22) : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
@@ -300,6 +307,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
       (4, Icons.groups, 'Amigos'),
       (5, Icons.handshake, 'Comercio'),
       (6, Icons.domain, 'Tierras'),
+      (8, Icons.collections_bookmark, 'Catálogo'),
       (7, Icons.settings, 'Ajustes'),
     ];
     return Container(
@@ -371,6 +379,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
         5 => _EconomyMenuSubpanel(onModalChanged: (open) => setState(() => _modalOpen = open)),
         6 => const _PropertiesMenuSubpanel(),
         7 => _buildSettingsPanel(),
+        8 => _AssetCatalogSubpanel(onModalChanged: (open) => setState(() => _modalOpen = open)),
         _ => _buildWorldAccessPanel(char),
       },
     );
@@ -588,26 +597,49 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('CALIDAD GRÁFICA Y HARDWARE', style: TextStyle(color: CaosColors.amberBright, fontSize: 12, fontWeight: FontWeight.w800)),
+          const Text('CALIDAD GRÁFICA, LOD Y HARDWARE', style: TextStyle(color: CaosColors.amberBright, fontSize: 12, fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           SegmentedButton<String>(
             segments: const [
-              ButtonSegment(value: 'low', label: Text('Optimizado')),
-              ButtonSegment(value: 'medium', label: Text('Equilibrado')),
-              ButtonSegment(value: 'high', label: Text('Realista')),
+              ButtonSegment(value: 'low', label: Text('Bajo')),
+              ButtonSegment(value: 'medium', label: Text('Medio')),
+              ButtonSegment(value: 'high', label: Text('Alto')),
+              ButtonSegment(value: 'ultra', label: Text('Ultra')),
             ],
             selected: {_quality},
             onSelectionChanged: (s) async {
               final q = s.first;
               setState(() => _quality = q);
-              _menu3d.sendCommand({'action': 'set_quality', 'quality': q});
+              _menu3d.sendCommand({'action': 'set_quality', 'quality': q, 'resolutionScale': _resolutionScale});
               final prefs = await SharedPreferences.getInstance();
               await prefs.setString('caos_quality', q);
             },
           ),
           const SizedBox(height: 12),
           Text(
-            'Recursos 3D y audio locales en dispositivo: $mbUsed MB verificados',
+            'ESCALA DE RESOLUCIÓN 3D (${(_resolutionScale * 100).toInt()}%)',
+            style: const TextStyle(color: CaosColors.amberBright, fontSize: 11.5, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 6),
+          SegmentedButton<double>(
+            segments: const [
+              ButtonSegment(value: 0.6, label: Text('60%')),
+              ButtonSegment(value: 0.75, label: Text('75%')),
+              ButtonSegment(value: 1.0, label: Text('100%')),
+              ButtonSegment(value: 1.25, label: Text('125%')),
+            ],
+            selected: {_resolutionScale},
+            onSelectionChanged: (s) async {
+              final rs = s.first;
+              setState(() => _resolutionScale = rs);
+              _menu3d.sendCommand({'action': 'set_quality', 'quality': _quality, 'resolutionScale': rs});
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setDouble('caos_res_scale', rs);
+            },
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'Biblioteca offline instalada en disco: $mbUsed MB verificados',
             style: const TextStyle(color: CaosColors.textSecondary, fontSize: 12),
           ),
           const SizedBox(height: 8),
@@ -629,6 +661,258 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _AssetCatalogSubpanel extends StatefulWidget {
+  final void Function(bool open)? onModalChanged;
+  const _AssetCatalogSubpanel({this.onModalChanged});
+
+  @override
+  State<_AssetCatalogSubpanel> createState() => _AssetCatalogSubpanelState();
+}
+
+class _AssetCatalogSubpanelState extends State<_AssetCatalogSubpanel> {
+  List<ResourceCatalogItem> _items = [];
+  bool _loading = true;
+  String _search = '';
+  String _selectedCat = 'all';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCatalog();
+  }
+
+  Future<void> _loadCatalog() async {
+    final list = await ResourceSyncService.instance.getCatalogWithLocalStatus();
+    if (!mounted) return;
+    setState(() {
+      _items = list;
+      _loading = false;
+    });
+  }
+
+  Future<void> _openInstallPackDialog() async {
+    final pathCtrl = TextEditingController();
+    widget.onModalChanged?.call(true);
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: CaosColors.surfaceDark,
+        title: const Text('Instalar Paquete Adicional de Recursos'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Ingresa la ruta local de una carpeta o archivo .zip con nuevos modelos (.glb), texturas (.jpg/.png), audio (.ogg/.wav/.mp3) o HDRIs sin reinstalar CAOS:',
+              style: TextStyle(color: CaosColors.textSecondary, fontSize: 12),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: pathCtrl,
+              decoration: const InputDecoration(
+                hintText: r'Ej: C:\Users\USER\Desktop\pack_extra.zip',
+                isDense: true,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('CANCELAR')),
+          ElevatedButton(
+            onPressed: () async {
+              final res = await ResourceSyncService.instance.installAdditionalResourcePack(pathCtrl.text);
+              if (ctx.mounted) {
+                Navigator.pop(ctx);
+              }
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(res.message)));
+              }
+              _loadCatalog();
+            },
+            child: const Text('INSTALAR PAQUETE'),
+          ),
+        ],
+      ),
+    );
+    widget.onModalChanged?.call(false);
+  }
+
+  IconData _iconForCategory(String cat) {
+    final c = cat.toLowerCase();
+    if (c.contains('animal')) return Icons.pets;
+    if (c.contains('weapon')) return Icons.gps_fixed;
+    if (c.contains('vehicle') || c.contains('aviation')) return Icons.directions_car;
+    if (c.contains('texture')) return Icons.texture;
+    if (c.contains('hdri')) return Icons.wb_sunny_outlined;
+    if (c.contains('music')) return Icons.music_note;
+    if (c.contains('sfx') || c.contains('audio')) return Icons.volume_up;
+    if (c.contains('effect')) return Icons.local_fire_department;
+    if (c.contains('font') || c.contains('ui')) return Icons.palette_outlined;
+    return Icons.view_in_ar;
+  }
+
+  Widget _buildPreviewThumb(ResourceCatalogItem item) {
+    final e = item.entry;
+    final port = ResourceSyncService.instance.serverPort;
+    final isImg = e.relativePath.endsWith('.jpg') || e.relativePath.endsWith('.png') || e.relativePath.endsWith('.webp');
+    if (isImg && item.isDownloadedLocally && port > 0 && !kIsWeb) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: Image.network(
+          'http://127.0.0.1:$port/resources/${e.relativePath}',
+          width: 46,
+          height: 46,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => _fallbackThumb(e.category),
+        ),
+      );
+    }
+    return _fallbackThumb(e.category);
+  }
+
+  Widget _fallbackThumb(String cat) {
+    return Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        color: CaosColors.panelCharcoal,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: CaosColors.borderSteel),
+      ),
+      child: Icon(_iconForCategory(cat), color: CaosColors.amberBright, size: 22),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) return const Center(child: CircularProgressIndicator());
+    final categories = ['all', ..._items.map((i) => i.entry.category).toSet().toList()..sort()];
+    final filtered = _items.where((it) {
+      if (_selectedCat != 'all' && it.entry.category != _selectedCat) return false;
+      if (_search.isNotEmpty) {
+        final q = _search.toLowerCase();
+        return it.entry.name.toLowerCase().contains(q) ||
+            it.entry.category.toLowerCase().contains(q) ||
+            it.entry.license.toLowerCase().contains(q);
+      }
+      return true;
+    }).toList();
+
+    final downloadedCnt = _items.where((i) => i.isDownloadedLocally).length;
+    final integratedCnt = _items.where((i) => i.entry.integrated).length;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            const Expanded(
+              child: Text(
+                'CATÁLOGO DE RECURSOS OFFLINE',
+                style: TextStyle(color: CaosColors.amberBright, fontSize: 12, fontWeight: FontWeight.w900),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: _openInstallPackDialog,
+              icon: const Icon(Icons.add_box_outlined, size: 15),
+              label: const Text('PAQUETE EXTRA', style: TextStyle(fontSize: 10.5)),
+            ),
+          ],
+        ),
+        Text(
+          'Total: ${_items.length} · En dispositivo: $downloadedCnt · Integrados: $integratedCnt',
+          style: const TextStyle(color: CaosColors.textSecondary, fontSize: 10.5),
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                onChanged: (v) => setState(() => _search = v.trim()),
+                decoration: const InputDecoration(
+                  hintText: 'Buscar recurso, formato o licencia...',
+                  isDense: true,
+                  prefixIcon: Icon(Icons.search, size: 16),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            DropdownButton<String>(
+              value: categories.contains(_selectedCat) ? _selectedCat : 'all',
+              dropdownColor: CaosColors.surfaceDark,
+              style: const TextStyle(color: CaosColors.textPrimary, fontSize: 11.5),
+              items: categories.map((c) => DropdownMenuItem(value: c, child: Text(c == 'all' ? 'Todas' : c))).toList(),
+              onChanged: (v) => setState(() => _selectedCat = v ?? 'all'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Expanded(
+          child: ListView.separated(
+            itemCount: filtered.length,
+            separatorBuilder: (_, _) => const Divider(color: CaosColors.borderSteel, height: 10),
+            itemBuilder: (_, idx) {
+              final item = filtered[idx];
+              final e = item.entry;
+              final sizeKb = item.localFileBytes > 1024 * 1024
+                  ? '${(item.localFileBytes / (1024 * 1024)).toStringAsFixed(2)} MB'
+                  : '${(item.localFileBytes / 1024).toStringAsFixed(1)} KB';
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildPreviewThumb(item),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          e.name,
+                          style: const TextStyle(color: CaosColors.textPrimary, fontSize: 12, fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${e.category} · ${e.format} · $sizeKb',
+                          style: const TextStyle(color: CaosColors.amberBright, fontSize: 10.5, fontWeight: FontWeight.w700),
+                        ),
+                        Text(
+                          'Licencia: ${e.license} · Origen: ${e.sourcePage}',
+                          style: const TextStyle(color: CaosColors.textSecondary, fontSize: 10),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            _statusPill(item.isDownloadedLocally ? 'Descargado' : 'Pendiente', item.isDownloadedLocally),
+                            const SizedBox(width: 6),
+                            _statusPill(e.integrated ? 'Integrado' : 'En espera', e.integrated),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _statusPill(String text, bool ok) {
+    final c = ok ? CaosColors.emeraldSafe : CaosColors.amberAccent;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+      decoration: BoxDecoration(
+        color: c.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: c.withValues(alpha: 0.6)),
+      ),
+      child: Text(text, style: TextStyle(color: c, fontSize: 9.5, fontWeight: FontWeight.w800)),
     );
   }
 }

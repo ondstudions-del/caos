@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/caos_theme.dart';
 import '../core/models.dart';
@@ -346,6 +347,14 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         'appearance': char.appearance.toJson(),
         'backpackId': char.backpackId,
         'equipped': char.equipped,
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final q = prefs.getString('caos_quality') ?? 'high';
+      final rs = prefs.getDouble('caos_res_scale') ?? 1.0;
+      _world3d.sendCommand({
+        'action': 'set_quality',
+        'quality': q,
+        'resolutionScale': rs,
       });
       return;
     }

@@ -290,8 +290,13 @@ class ResourceFileEntry {
   final String name;
   final String category;
   final String relativePath;
+  final String assetsPath;
+  final String format;
   final int sizeBytes;
   final String sha256;
+  final String license;
+  final String sourcePage;
+  final bool integrated;
   final String downloadUrl;
   final String fallbackCdnUrl;
 
@@ -300,22 +305,46 @@ class ResourceFileEntry {
     required this.name,
     required this.category,
     required this.relativePath,
+    this.assetsPath = '',
+    this.format = '',
     required this.sizeBytes,
     required this.sha256,
+    this.license = 'CC0 1.0',
+    this.sourcePage = 'github.com/ondstudions-del/caos',
+    this.integrated = true,
     required this.downloadUrl,
     required this.fallbackCdnUrl,
   });
 
   factory ResourceFileEntry.fromJson(Map<String, dynamic> j) {
+    final rel = j['relativePath']?.toString() ?? '';
+    final ext = rel.contains('.') ? rel.split('.').last.toUpperCase() : 'BIN';
     return ResourceFileEntry(
       id: j['id']?.toString() ?? '',
       name: j['name']?.toString() ?? '',
       category: j['category']?.toString() ?? 'models',
-      relativePath: j['relativePath']?.toString() ?? '',
+      relativePath: rel,
+      assetsPath: j['assetsPath']?.toString() ?? '',
+      format: j['format']?.toString().isNotEmpty == true ? j['format'].toString() : ext,
       sizeBytes: (j['sizeBytes'] as num?)?.toInt() ?? 0,
       sha256: j['sha256']?.toString() ?? '',
+      license: j['license']?.toString() ?? 'CC0 1.0',
+      sourcePage: j['sourcePage']?.toString() ?? 'Repositorio Local / CAOS',
+      integrated: j['integrated'] != false,
       downloadUrl: j['downloadUrl']?.toString() ?? '',
       fallbackCdnUrl: (j['fallbackUrl'] ?? j['fallbackCdnUrl'])?.toString() ?? '',
     );
   }
+}
+
+class ResourceCatalogItem {
+  final ResourceFileEntry entry;
+  final bool isDownloadedLocally;
+  final int localFileBytes;
+
+  const ResourceCatalogItem({
+    required this.entry,
+    required this.isDownloadedLocally,
+    required this.localFileBytes,
+  });
 }
