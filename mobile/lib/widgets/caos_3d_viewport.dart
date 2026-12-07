@@ -57,6 +57,7 @@ class Caos3DViewport extends StatefulWidget {
 class _Caos3DViewportState extends State<Caos3DViewport> {
   String? _engineUrl;
   String? _errorMsg;
+  int _recoveryKey = 0;
 
   @override
   void initState() {
@@ -130,6 +131,7 @@ class _Caos3DViewportState extends State<Caos3DViewport> {
     }
 
     return InAppWebView(
+      key: ValueKey(_recoveryKey),
       initialUrlRequest: URLRequest(url: WebUri(_engineUrl!)),
       initialSettings: InAppWebViewSettings(
         javaScriptEnabled: true,
@@ -157,10 +159,18 @@ class _Caos3DViewportState extends State<Caos3DViewport> {
         );
       },
       onLoadStop: (controller, url) async {
-        // Ensure bridge delivers initial mode even if engine_ready fired early
         widget.controller._attach(controller);
         widget.controller._markReady();
         await widget.controller.sendCommand(widget.initialModeCommand);
+      },
+      onRenderProcessGone: (controller, detail) {
+        // Auto-recover if Android WebView renderer drops under low memory instead of killing the entire app!
+        debugPrint('CAOS WebView renderer recovered cleanly (didCrash=${detail.didCrash})');
+        widget.controller._engineReady = false;
+        widget.controller.sendCommand({'action': 'set_quality', 'quality': 'low'});
+        if (mounted) {
+          setState(() => _recoveryKey++);
+        }
       },
       onReceivedError: (controller, request, error) {
         debugPrint('CAOS WebView error: ${error.description}');

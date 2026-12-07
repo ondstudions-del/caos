@@ -349,8 +349,9 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         'equipped': char.equipped,
       });
       final prefs = await SharedPreferences.getInstance();
-      final q = prefs.getString('caos_quality') ?? 'high';
-      final rs = prefs.getDouble('caos_res_scale') ?? 1.0;
+      final isTouch = !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+      final q = prefs.getString('caos_quality') ?? (isTouch ? 'medium' : 'high');
+      final rs = prefs.getDouble('caos_res_scale') ?? (isTouch ? 0.85 : 1.0);
       _world3d.sendCommand({
         'action': 'set_quality',
         'quality': q,
@@ -835,6 +836,12 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            _roundActionBtn(
+              icon: Icons.refresh,
+              label: 'RECARGAR',
+              onTap: () => _world3d.sendCommand({'action': 'action_btn', 'btn': 'reload'}),
+            ),
+            const SizedBox(width: 8),
             _roundActionBtn(
               icon: _thirdPerson ? Icons.visibility : Icons.person,
               label: _thirdPerson ? '3ªP' : '1ªP',

@@ -2,12 +2,30 @@ import * as THREE from '../three.module.min.js';
 
 // ============================================================================
 // CAOS GLSL SHADERS & VFX SPRITE MANAGER — OND-S
-// Atmospheric Rayleigh/Mie Sky + Storm Clouds + Stars + Gerstner Ocean +
-// Volumetric Fire + Real CC0 VFX Sprites (Dust, Explosions, Snow, Splashes)
+// Mobile-optimized Sky, Gerstner Ocean, Soft Feathered Volumetric Fire & Smoke
+// (zero ugly grey spheres!), and capped memory-safe VFX particles.
 // ============================================================================
 
+function createRadialSoftTexture(innerRgba, midRgba, outerRgba, size = 64) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(size / 2, size / 2, 1, size / 2, size / 2, size / 2);
+  g.addColorStop(0.0, innerRgba);
+  g.addColorStop(0.45, midRgba);
+  g.addColorStop(1.0, outerRgba);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, size, size);
+  const t = new THREE.CanvasTexture(c);
+  t.needsUpdate = true;
+  return t;
+}
+
+let sharedSoftSmokeTex = null;
+let sharedSoftEmberTex = null;
+
 export function createAtmosphericSky() {
-  const geo = new THREE.SphereGeometry(5200, 48, 32);
+  const geo = new THREE.SphereGeometry(5200, 36, 24);
   const uniforms = {
     uTime: { value: 0 },
     uSunDir: { value: new THREE.Vector3(0.4, 0.7, 0.3).normalize() },
@@ -54,7 +72,7 @@ export function createAtmosphericSky() {
 
       float fbm(vec2 p) {
         float v = 0.0, a = 0.5;
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 4; i++) {
           v += a * noise(p);
           p *= 2.04;
           a *= 0.5;
@@ -128,8 +146,9 @@ export function createAtmosphericSky() {
   return { mesh, uniforms };
 }
 
-export function createOceanWater() {
-  const geo = new THREE.PlaneGeometry(11000, 11000, 160, 160);
+export function createOceanWater(isMobile = false) {
+  const segs = isMobile ? 64 : 128;
+  const geo = new THREE.PlaneGeometry(11000, 11000, segs, segs);
   geo.rotateX(-Math.PI / 2);
 
   const uniforms = {
@@ -167,14 +186,13 @@ export function createOceanWater() {
       void main() {
         vec4 wp = modelMatrix * vec4(position, 1.0);
         float stormAmp = 1.0 + uRain * 0.9;
-        vec3 t1, b1, t2, b2, t3, b3;
+        vec3 t1, b1, t2, b2;
         vec3 d1 = gerstner(wp.xz, uTime * 1.45, 0.42 * stormAmp, 0.055, normalize(vec2(0.82, 0.57)), t1, b1);
         vec3 d2 = gerstner(wp.xz, uTime * 1.95, 0.24 * stormAmp, 0.11, normalize(vec2(-0.45, 0.89)), t2, b2);
-        vec3 d3 = gerstner(wp.xz, uTime * 2.65, 0.12 * stormAmp, 0.23, normalize(vec2(0.32, -0.94)), t3, b3);
 
-        wp.xyz += d1 + d2 + d3;
-        vec3 T = normalize(t1 + t2 + t3 - vec3(2.0, 0.0, 2.0));
-        vec3 B = normalize(b1 + b2 + b3 - vec3(2.0, 0.0, 2.0));
+        wp.xyz += d1 + d2;
+        vec3 T = normalize(t1 + t2 - vec3(1.0, 0.0, 1.0));
+        vec3 B = normalize(b1 + b2 - vec3(1.0, 0.0, 1.0));
         vNormal = normalize(cross(B, T));
         vWaveCrest = clamp((d1.y + d2.y) * 1.4, 0.0, 1.0);
         vWorldPos = wp.xyz;
@@ -260,6 +278,13 @@ export function createRealisticFireBundle(scale = 1.0) {
   const group = new THREE.Group();
   const uniforms = { uTime: { value: Math.random() * 100.0 } };
 
+  if (!sharedSoftSmokeTex) {
+    sharedSoftSmokeTex = createRadialSoftTexture('rgba(38,38,42,0.34)', 'rgba(30,30,34,0.14)', 'rgba(20,20,24,0.0)');
+  }
+  if (!sharedSoftEmberTex) {
+    sharedSoftEmberTex = createRadialSoftTexture('rgba(255,245,190,1.0)', 'rgba(255,140,35,0.65)', 'rgba(255,60,0,0.0)');
+  }
+
   const flameMat = new THREE.ShaderMaterial({
     uniforms,
     transparent: true,
@@ -272,8 +297,8 @@ export function createRealisticFireBundle(scale = 1.0) {
       void main() {
         vUv = uv;
         vec3 p = position;
-        p.x += sin(uTime * 6.5 + p.y * 4.2) * 0.10 * uv.y;
-        p.z += cos(uTime * 5.2 + p.y * 3.8) * 0.08 * uv.y;
+        p.x += sin(uTime * 6.5 + p.y * 4.2) * 0.09 * uv.y;
+        p.z += cos(uTime * 5.2 + p.y * 3.8) * 0.07 * uv.y;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       }
     `,
@@ -295,83 +320,94 @@ export function createRealisticFireBundle(scale = 1.0) {
       }
       void main() {
         float radial = 1.0 - abs(vUv.x - 0.5) * 2.0;
-        float heightFade = pow(1.0 - vUv.y, 1.15);
+        float heightFade = pow(1.0 - vUv.y, 1.25);
         float turb = fbm(vec2(vUv.x * 3.2, vUv.y * 2.4 - uTime * 2.8));
         float mask = radial * heightFade * (0.45 + 1.15 * turb);
-        float alpha = smoothstep(0.22, 0.68, mask) * smoothstep(0.0, 0.14, vUv.y);
+        float alpha = smoothstep(0.24, 0.72, mask) * smoothstep(0.0, 0.14, vUv.y);
         vec3 core = vec3(1.0, 0.96, 0.72);
         vec3 mid = vec3(1.0, 0.44, 0.06);
         vec3 tip = vec3(0.75, 0.11, 0.02);
         vec3 col = mix(tip, mid, smoothstep(0.22, 0.52, mask));
         col = mix(col, core, smoothstep(0.55, 0.85, mask));
-        gl_FragColor = vec4(col * 1.75, alpha * 0.95);
+        gl_FragColor = vec4(col * 1.65, alpha * 0.92);
       }
     `,
   });
 
-  const planeGeo = new THREE.PlaneGeometry(0.95 * scale, 1.55 * scale, 8, 14);
-  planeGeo.translate(0, 0.78 * scale, 0);
+  const planeGeo = new THREE.PlaneGeometry(0.85 * scale, 1.35 * scale, 6, 10);
+  planeGeo.translate(0, 0.68 * scale, 0);
   for (let i = 0; i < 3; i++) {
     const m = new THREE.Mesh(planeGeo, flameMat);
     m.rotation.y = (i * Math.PI) / 3;
     group.add(m);
   }
 
-  const sparkCount = 26;
+  // Soft round ember particles (no square blocks!)
+  const sparkCount = 18;
   const sparkPos = new Float32Array(sparkCount * 3);
   const sparkSeeds = new Float32Array(sparkCount);
   for (let i = 0; i < sparkCount; i++) {
-    sparkPos[i * 3] = (Math.random() - 0.5) * 0.45 * scale;
-    sparkPos[i * 3 + 1] = Math.random() * 2.2 * scale;
-    sparkPos[i * 3 + 2] = (Math.random() - 0.5) * 0.45 * scale;
+    sparkPos[i * 3] = (Math.random() - 0.5) * 0.35 * scale;
+    sparkPos[i * 3 + 1] = Math.random() * 1.6 * scale;
+    sparkPos[i * 3 + 2] = (Math.random() - 0.5) * 0.35 * scale;
     sparkSeeds[i] = Math.random();
   }
   const sparkGeo = new THREE.BufferGeometry();
   sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
   const sparkMat = new THREE.PointsMaterial({
-    color: 0xffaa44, size: 0.08 * scale, transparent: true, opacity: 0.88,
-    blending: THREE.AdditiveBlending, depthWrite: false,
+    map: sharedSoftEmberTex,
+    color: 0xffaa44,
+    size: 0.12 * scale,
+    transparent: true,
+    opacity: 0.9,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
   });
   group.add(new THREE.Points(sparkGeo, sparkMat));
 
-  const smokeGeo = new THREE.SphereGeometry(0.35 * scale, 8, 8);
-  const smokeMat = new THREE.MeshStandardMaterial({
-    color: 0x222224, transparent: true, opacity: 0.28, roughness: 1.0, depthWrite: false,
-  });
-  const smokeMeshes = [];
-  for (let i = 0; i < 4; i++) {
-    const sm = new THREE.Mesh(smokeGeo, smokeMat);
-    sm.position.y = (1.6 + i * 0.75) * scale;
-    sm.scale.setScalar(0.8 + i * 0.38);
-    group.add(sm);
-    smokeMeshes.push(sm);
+  // Soft feathered billboard smoke wisps (NO opaque sphere blobs!)
+  const smokeSprites = [];
+  for (let i = 0; i < 5; i++) {
+    const spMat = new THREE.SpriteMaterial({
+      map: sharedSoftSmokeTex,
+      transparent: true,
+      opacity: 0.32,
+      depthWrite: false,
+    });
+    const sp = new THREE.Sprite(spMat);
+    const t = i / 5;
+    sp.position.y = (0.95 + t * 2.1) * scale;
+    sp.scale.setScalar((0.55 + t * 0.85) * scale);
+    group.add(sp);
+    smokeSprites.push({ sp, t, phase: i * 1.3 });
   }
 
-  const fireLight = new THREE.PointLight(0xff7722, 3.8 * scale, 18 * scale, 1.6);
-  fireLight.position.set(0, 0.8 * scale, 0);
+  const fireLight = new THREE.PointLight(0xff7722, 3.2 * scale, 16 * scale, 1.6);
+  fireLight.position.set(0, 0.7 * scale, 0);
   group.add(fireLight);
 
   return {
     group,
     update(dt, time) {
       uniforms.uTime.value = time;
-      fireLight.intensity = (3.1 + Math.sin(time * 13.0) * 0.65 + Math.cos(time * 21.0) * 0.45) * scale;
+      fireLight.intensity = (2.8 + Math.sin(time * 12.0) * 0.55) * scale;
       const arr = sparkGeo.attributes.position.array;
       for (let i = 0; i < sparkCount; i++) {
-        arr[i * 3 + 1] += dt * (0.9 + sparkSeeds[i] * 1.1) * scale;
-        arr[i * 3] += Math.sin(time * 4.0 + i) * 0.18 * dt * scale;
-        if (arr[i * 3 + 1] > 2.6 * scale) {
-          arr[i * 3 + 1] = 0.15 * scale;
-          arr[i * 3] = (Math.random() - 0.5) * 0.42 * scale;
-          arr[i * 3 + 2] = (Math.random() - 0.5) * 0.42 * scale;
+        arr[i * 3 + 1] += dt * (0.8 + sparkSeeds[i] * 0.9) * scale;
+        arr[i * 3] += Math.sin(time * 4.0 + i) * 0.15 * dt * scale;
+        if (arr[i * 3 + 1] > 1.9 * scale) {
+          arr[i * 3 + 1] = 0.12 * scale;
+          arr[i * 3] = (Math.random() - 0.5) * 0.34 * scale;
+          arr[i * 3 + 2] = (Math.random() - 0.5) * 0.34 * scale;
         }
       }
       sparkGeo.attributes.position.needsUpdate = true;
-      for (let i = 0; i < smokeMeshes.length; i++) {
-        const sm = smokeMeshes[i];
-        sm.position.y += dt * 0.65 * scale;
-        sm.position.x = Math.sin(time * 1.4 + i) * 0.28 * scale;
-        if (sm.position.y > 4.6 * scale) sm.position.y = 1.4 * scale;
+      for (const s of smokeSprites) {
+        s.t = (s.t + dt * 0.28) % 1.0;
+        s.sp.position.y = (0.9 + s.t * 2.2) * scale;
+        s.sp.position.x = Math.sin(time * 1.3 + s.phase) * (0.14 + s.t * 0.25) * scale;
+        s.sp.scale.setScalar((0.55 + s.t * 1.15) * scale);
+        s.sp.material.opacity = Math.sin(s.t * Math.PI) * 0.36;
       }
     },
   };
@@ -385,43 +421,43 @@ export class CaosVfxSystem {
     this.fireTex = texLoader.load('/resources/effects/vfx_fire_sprite.png');
     this.expTex = texLoader.load('/resources/effects/vfx_explosion_sheet.png');
 
-    // High-altitude Andean Snow particle cloud (active when player y > 38m)
-    const snowCount = 700;
+    const snowCount = 360;
     const snowPos = new Float32Array(snowCount * 3);
     for (let i = 0; i < snowCount; i++) {
-      snowPos[i * 3] = (Math.random() - 0.5) * 70;
-      snowPos[i * 3 + 1] = Math.random() * 34;
-      snowPos[i * 3 + 2] = (Math.random() - 0.5) * 70;
+      snowPos[i * 3] = (Math.random() - 0.5) * 60;
+      snowPos[i * 3 + 1] = Math.random() * 28;
+      snowPos[i * 3 + 2] = (Math.random() - 0.5) * 60;
     }
     this.snowGeo = new THREE.BufferGeometry();
     this.snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
     this.snowPoints = new THREE.Points(
       this.snowGeo,
-      new THREE.PointsMaterial({ color: 0xeef5ff, size: 0.22, transparent: true, opacity: 0.72, depthWrite: false })
+      new THREE.PointsMaterial({ color: 0xeef5ff, size: 0.2, transparent: true, opacity: 0.72, depthWrite: false })
     );
     this.snowPoints.visible = false;
     this.snowPoints.frustumCulled = false;
     scene.add(this.snowPoints);
   }
 
-  spawnBurst({ x, y, z, color = 0xc2b280, count = 8, size = 0.85, speed = 2.4, life = 0.75, additive = false, tex = null }) {
+  spawnBurst({ x, y, z, color = 0xc2b280, count = 5, size = 0.75, speed = 2.0, life = 0.65, additive = false, tex = null }) {
+    if (this.bursts.length > 42) return;
     for (let i = 0; i < count; i++) {
       const mat = new THREE.SpriteMaterial({
         map: tex || this.smokeTex,
         color,
         transparent: true,
-        opacity: 0.75,
+        opacity: 0.65,
         depthWrite: false,
         blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
       });
       const sp = new THREE.Sprite(mat);
       sp.position.set(x + (Math.random() - 0.5) * 0.4, y + 0.15, z + (Math.random() - 0.5) * 0.4);
-      sp.scale.setScalar(size * (0.7 + Math.random() * 0.6));
+      sp.scale.setScalar(size * (0.7 + Math.random() * 0.5));
       this.scene.add(sp);
       this.bursts.push({
         sp,
         vx: (Math.random() - 0.5) * speed,
-        vy: 0.6 + Math.random() * speed * 0.8,
+        vy: 0.5 + Math.random() * speed * 0.7,
         vz: (Math.random() - 0.5) * speed,
         age: 0,
         life,
@@ -432,23 +468,22 @@ export class CaosVfxSystem {
 
   triggerDustOrSplash(x, y, z, inWater) {
     if (inWater) {
-      this.spawnBurst({ x, y: 0.15, z, color: 0xdff5ff, count: 4, size: 0.65, speed: 1.6, life: 0.45 });
+      this.spawnBurst({ x, y: 0.15, z, color: 0xdff5ff, count: 3, size: 0.55, speed: 1.4, life: 0.4 });
     } else {
-      this.spawnBurst({ x, y, z, color: 0x9c8b70, count: 3, size: 0.75, speed: 1.1, life: 0.55 });
+      this.spawnBurst({ x, y, z, color: 0x9c8b70, count: 2, size: 0.65, speed: 0.9, life: 0.45 });
     }
   }
 
   triggerExplosion(x, y, z) {
-    this.spawnBurst({ x, y: y + 0.5, z, color: 0xff9933, count: 14, size: 2.8, speed: 6.5, life: 0.9, additive: true, tex: this.expTex });
-    this.spawnBurst({ x, y: y + 0.8, z, color: 0x333336, count: 10, size: 3.4, speed: 3.5, life: 1.5, additive: false, tex: this.smokeTex });
+    this.spawnBurst({ x, y: y + 0.5, z, color: 0xff9933, count: 10, size: 2.4, speed: 5.8, life: 0.8, additive: true, tex: this.expTex });
+    this.spawnBurst({ x, y: y + 0.8, z, color: 0x333336, count: 8, size: 3.0, speed: 3.0, life: 1.3, additive: false, tex: this.smokeTex });
   }
 
   triggerElectricSparks(x, y, z) {
-    this.spawnBurst({ x, y, z, color: 0x77ccff, count: 10, size: 0.55, speed: 4.5, life: 0.35, additive: true, tex: this.fireTex });
+    this.spawnBurst({ x, y, z, color: 0x77ccff, count: 6, size: 0.5, speed: 3.8, life: 0.3, additive: true, tex: this.fireTex });
   }
 
   update(dt, px, py, pz) {
-    // Snow only in cold high Andean region (y > 38m)
     this.snowPoints.visible = py > 38.0;
     if (this.snowPoints.visible) {
       const arr = this.snowGeo.attributes.position.array;
@@ -474,8 +509,8 @@ export class CaosVfxSystem {
       b.sp.position.x += b.vx * dt;
       b.sp.position.y += b.vy * dt;
       b.sp.position.z += b.vz * dt;
-      b.sp.scale.setScalar(b.baseScale * (1.0 + t * 1.4));
-      b.sp.material.opacity = (1.0 - t) * 0.72;
+      b.sp.scale.setScalar(b.baseScale * (1.0 + t * 1.3));
+      b.sp.material.opacity = (1.0 - t) * 0.65;
     }
   }
 }

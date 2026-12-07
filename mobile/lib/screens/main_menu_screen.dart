@@ -46,8 +46,9 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
 
   Future<void> _loadPrefsAndStorage() async {
     final prefs = await SharedPreferences.getInstance();
-    final q = prefs.getString('caos_quality') ?? 'high';
-    final rs = prefs.getDouble('caos_res_scale') ?? 1.0;
+    final isTouch = !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+    final q = prefs.getString('caos_quality') ?? (isTouch ? 'medium' : 'high');
+    final rs = prefs.getDouble('caos_res_scale') ?? (isTouch ? 0.85 : 1.0);
     final used = await ResourceSyncService.instance.getLocalStorageUsedBytes();
     if (!mounted) return;
     setState(() {
@@ -86,22 +87,30 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
     final isWide = MediaQuery.of(context).size.width > 820;
 
     final topBar = Container(
-      margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xD80E1217),
+        gradient: const LinearGradient(
+          colors: [Color(0xE80C1016), Color(0xDC131922)],
+        ),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: CaosColors.borderSteel),
+        boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 10, offset: Offset(0, 3))],
       ),
       child: Row(
         children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: Image.asset('assets/branding/caos_icon.png', width: 28, height: 28, fit: BoxFit.cover),
+          ),
+          const SizedBox(width: 10),
           const Text(
             'CAOS',
             style: TextStyle(
               color: CaosColors.textPrimary,
-              fontSize: 20,
+              fontSize: 19,
               fontWeight: FontWeight.w900,
-              letterSpacing: 4,
+              letterSpacing: 3.5,
             ),
           ),
           const SizedBox(width: 8),
@@ -110,6 +119,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
             decoration: BoxDecoration(
               color: CaosColors.amberAccent.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(4),
+              border: Border.all(color: CaosColors.amberAccent.withValues(alpha: 0.45)),
             ),
             child: const Text(
               'OND-S',
@@ -192,27 +202,47 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
             child: Column(
               children: [
                 topBar,
-                const Spacer(),
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: isWide
-                      ? Row(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            SizedBox(width: 245, child: _buildNavList()),
-                            const SizedBox(width: 14),
-                            const Spacer(),
-                            SizedBox(width: 460, height: 430, child: _buildActivePanel(acc, char)),
-                          ],
-                        )
-                      : Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(height: 315, child: _buildActivePanel(acc, char)),
-                            const SizedBox(height: 8),
-                            _buildCompactBottomNav(),
-                          ],
-                        ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final maxH = constraints.maxHeight - 20;
+                      final rightW = (constraints.maxWidth * 0.40).clamp(320.0, 420.0);
+                      return Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                        child: isWide
+                            ? Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  ConstrainedBox(
+                                    constraints: BoxConstraints(maxHeight: maxH, maxWidth: 220),
+                                    child: SingleChildScrollView(child: _buildNavList()),
+                                  ),
+                                  const Spacer(),
+                                  ConstrainedBox(
+                                    constraints: BoxConstraints(maxHeight: maxH),
+                                    child: SizedBox(width: rightW, child: _buildActivePanel(acc, char)),
+                                  ),
+                                ],
+                              )
+                            : Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Expanded(
+                                    child: Align(
+                                      alignment: Alignment.bottomCenter,
+                                      child: ConstrainedBox(
+                                        constraints: BoxConstraints(maxHeight: (maxH - 64).clamp(180.0, 340.0)),
+                                        child: _buildActivePanel(acc, char),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  _buildCompactBottomNav(),
+                                ],
+                              ),
+                      );
+                    },
+                  ),
                 ),
               ],
             ),
@@ -389,29 +419,29 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
           const Text(
             'SELECCIONAR EXPERIENCIA',
-            style: TextStyle(color: CaosColors.amberBright, fontSize: 13, fontWeight: FontWeight.w900, letterSpacing: 1.4),
+            style: TextStyle(color: CaosColors.amberBright, fontSize: 12.5, fontWeight: FontWeight.w900, letterSpacing: 1.4),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 2),
           Text(
-            'Ubicación actual: ${char.position['region']} · Cero NPCs · Solo jugadores reales',
-            style: const TextStyle(color: CaosColors.textSecondary, fontSize: 11.5),
+            'Ubicación: ${char.position['region']} · 100% Jugadores Reales',
+            style: const TextStyle(color: CaosColors.textSecondary, fontSize: 11),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           _modeCard(
-            title: 'MUNDO LIBRE PERMANENTE + SUPERVIVENCIA',
-            subtitle:
-                'Universo persistente compartido globalmente. Hambre, sed, sueño, temperatura, refugios, vehículos con gasolina, comercio y conflicto real.',
+            title: 'MUNDO LIBRE + SUPERVIVENCIA',
+            subtitle: 'Universo persistente: hambre, sed, sueño, clima, refugios, vehículos y comercio real.',
             badge: 'PERSISTENTE',
             color: CaosColors.amberAccent,
             onTap: () => widget.onEnterWorld(mode: 'open_world'),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           _modeCard(
-            title: 'BATTLE ROYALE — DÚOS (2 JUGADORES)',
-            subtitle: 'Partidas de hasta 50 jugadores reales. Zona segura dinámica, vehículos y botín en edificios abandonados.',
+            title: 'BATTLE ROYALE — DÚOS',
+            subtitle: 'Hasta 50 jugadores reales en parejas. Zona segura y botín en edificios.',
             badge: '50 JUGADORES · DÚOS',
             color: CaosColors.crimsonDanger,
             onTap: () => widget.onEnterWorld(
@@ -420,16 +450,17 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
               duoCode: _duoCodeCtrl.text.trim().isEmpty ? null : _duoCodeCtrl.text.trim(),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           TextField(
             controller: _duoCodeCtrl,
             decoration: const InputDecoration(
               labelText: 'Código de Dúo con amigo (opcional)',
               isDense: true,
-              prefixIcon: Icon(Icons.group_add_outlined, size: 18, color: CaosColors.amberAccent),
+              contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              prefixIcon: Icon(Icons.group_add_outlined, size: 17, color: CaosColors.amberAccent),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           _modeCard(
             title: 'BATTLE ROYALE — INDIVIDUAL',
             subtitle: 'Hasta 50 supervivientes reales, todos contra todos en el territorio colapsado.',

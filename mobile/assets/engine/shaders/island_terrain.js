@@ -1,17 +1,17 @@
 import * as THREE from '../three.module.min.js';
 
 // ============================================================================
-// CAOS ISLAND TERRAIN & 14-MATERIAL PBR TEXTURE LIBRARY — OND-S
-// 3,200 m x 3,200 m Island surrounded by Caribbean ocean + full PBR maps
-// (Albedo, Normal, Roughness, Metallic, AO, Displacement) served locally.
+// CAOS ISLAND TERRAIN & MEMORY-SAFE ON-DEMAND PBR MATERIAL LIBRARY — OND-S
+// Ensures perfectly flat downtown blocks (3.60m) so NO building or sidewalk
+// ever floats above sloped triangles, and lazy-loads PBR textures safely!
 // ============================================================================
 
 export function isOnAsphaltRoad(x, z) {
-  const inCityX = x >= -290 && x <= 290;
-  const inCityZ = z >= -260 && z <= 260;
+  const inCityX = x >= -240 && x <= 240;
+  const inCityZ = z >= -240 && z <= 240;
   if (inCityX && inCityZ) {
-    const gridA = Math.abs(((x + 360) % 72) - 36) < 6.0;
-    const gridB = Math.abs(((z + 360) % 72) - 36) < 6.0;
+    const gridA = Math.abs(((x + 300) % 60) - 30) < 5.5;
+    const gridB = Math.abs(((z + 300) % 60) - 30) < 5.5;
     if (gridA || gridB) return true;
   }
   const r = Math.hypot(x, z);
@@ -22,6 +22,23 @@ export function isOnAsphaltRoad(x, z) {
 }
 
 export function getTerrainHeight(x, z) {
+  // Downtown Nueva Santa Fe plateau: millimeter-aligned asphalt roads (3.63m) & sidewalks/plaza (3.72m)!
+  const cityMaskX = 1.0 - THREE.MathUtils.smoothstep(Math.abs(x), 210, 320);
+  const cityMaskZ = 1.0 - THREE.MathUtils.smoothstep(Math.abs(z), 210, 320);
+  const cityFlatMask = cityMaskX * cityMaskZ;
+  if (cityFlatMask >= 0.999) {
+    if (Math.abs(x) <= 150 && Math.abs(z) <= 150) {
+      const inPlaza = Math.abs(x) <= 24 && Math.abs(z) <= 24;
+      if (inPlaza) return 3.72;
+      const onRoad =
+        Math.abs(x) < 5.3 || Math.abs(z) < 5.3 ||
+        Math.abs(Math.abs(x) - 60) < 4.8 || Math.abs(Math.abs(x) - 120) < 4.8 ||
+        Math.abs(Math.abs(z) - 60) < 4.8 || Math.abs(Math.abs(z) - 120) < 4.8;
+      return onRoad ? 3.63 : 3.72;
+    }
+    return 3.6;
+  }
+
   const dist = Math.hypot(x, z);
   const angle = Math.atan2(z, x);
 
@@ -61,9 +78,7 @@ export function getTerrainHeight(x, z) {
     h -= rDep * 7.5;
   }
 
-  const cityMaskX = 1.0 - THREE.MathUtils.smoothstep(Math.abs(x), 260, 360);
-  const cityMaskZ = 1.0 - THREE.MathUtils.smoothstep(Math.abs(z), 240, 340);
-  h = THREE.MathUtils.lerp(h, 3.6, cityMaskX * cityMaskZ);
+  h = THREE.MathUtils.lerp(h, 3.6, cityFlatMask);
 
   if (isOnAsphaltRoad(x, z)) {
     const roadTarget = Math.max(3.6, h * 0.92);
@@ -76,7 +91,7 @@ export function getTerrainHeight(x, z) {
 export function getRegionInfo(x, z) {
   const dist = Math.hypot(x, z);
   if (dist > 1180) return { id: 'mar_caribe', name: 'Aguas Costeras del Caribe', tempC: 25.0 };
-  if (Math.abs(x) <= 320 && Math.abs(z) <= 300) return { id: 'ciudad_capital', name: 'Nueva Santa Fe (Capital Costera)', tempC: 26.5 };
+  if (Math.abs(x) <= 280 && Math.abs(z) <= 280) return { id: 'ciudad_capital', name: 'Nueva Santa Fe (Capital Costera)', tempC: 26.5 };
   if (z < -340) return { id: 'montana_andina', name: 'Paso Andino La Cumbre (Base Militar)', tempC: 11.5 };
   if (x < -300 && z > 240) return { id: 'desierto_paraguana', name: 'Dunas de Paraguaná (Península Árida)', tempC: 37.5 };
   if (x < -300) return { id: 'barrio_lomas', name: 'Lomas del Mirador (Barrios en Ladera)', tempC: 23.0 };
@@ -84,57 +99,52 @@ export function getRegionInfo(x, z) {
   return { id: 'sabana_llanos', name: 'Sabana y Selva del Orinoco', tempC: 28.5 };
 }
 
+/// Memory-safe lazy PBR material accessor: avoids loading 50+ 2K JPG textures into GPU RAM upfront!
 export function buildPbrMaterialLibrary(texLoader) {
-  const mkTex = (path, rep = 2) => {
+  const cache = {};
+  const loadTex = (path, repX = 4, repY = 4) => {
     const t = texLoader.load(`/resources/textures/${path}`);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(rep, rep);
+    t.repeat.set(repX, repY);
+    t.colorSpace = path.includes('diff') ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     return t;
   };
-  const mkPbr = (key, { rep = 2, metal = 0.05, rough = 0.8, hasMetalMap = false, hasAo = true, transparent = false, opacity = 1.0 } = {}) => {
-    return new THREE.MeshStandardMaterial({
-      map: mkTex(`${key}_diff.jpg`, rep),
-      normalMap: mkTex(`${key}_nor.jpg`, rep),
-      roughnessMap: mkTex(`${key}_rough.jpg`, rep),
-      aoMap: hasAo ? mkTex(`${key}_ao.jpg`, rep) : null,
-      metalnessMap: hasMetalMap ? mkTex(`${key}_metalness.jpg`, rep) : null,
-      metalness: hasMetalMap ? 0.85 : metal,
-      roughness: rough,
-      transparent,
-      opacity,
+  const get = (key, opts = {}) => {
+    if (cache[key]) return cache[key];
+    const m = new THREE.MeshStandardMaterial({
+      map: loadTex(`${key}_diff.jpg`, opts.repX ?? 4, opts.repY ?? 4),
+      normalMap: opts.withNormal ? loadTex(`${key}_nor.jpg`, opts.repX ?? 4, opts.repY ?? 4) : null,
+      roughness: opts.rough ?? 0.85,
+      metalness: opts.metal ?? 0.04,
+      color: opts.tint ?? 0xffffff,
     });
+    cache[key] = m;
+    return m;
   };
 
   return {
-    wood: mkPbr('wood', { rep: 2, metal: 0.02, rough: 0.82 }),
-    metal: mkPbr('metal', { rep: 2, metal: 0.9, rough: 0.35, hasMetalMap: true, hasAo: false }),
-    cement: mkPbr('cement', { rep: 2, metal: 0.04, rough: 0.9 }),
-    concrete: mkPbr('concrete', { rep: 3, metal: 0.04, rough: 0.86 }),
-    brick: mkPbr('brick', { rep: 3, metal: 0.02, rough: 0.88 }),
-    sand: mkPbr('aerial_sand', { rep: 6, metal: 0.0, rough: 0.95, hasAo: false }),
-    dirt: mkPbr('dirt', { rep: 4, metal: 0.0, rough: 0.94 }),
-    grass: mkPbr('aerial_grass_rock', { rep: 8, metal: 0.0, rough: 0.88, hasAo: false }),
-    water: mkPbr('water', { rep: 4, metal: 0.1, rough: 0.12, hasAo: false, transparent: true, opacity: 0.84 }),
-    stone: mkPbr('stone', { rep: 3, metal: 0.04, rough: 0.85 }),
-    glass: mkPbr('glass', { rep: 2, metal: 0.25, rough: 0.08, hasMetalMap: true, hasAo: false, transparent: true, opacity: 0.72 }),
-    skin: mkPbr('skin', { rep: 1, metal: 0.0, rough: 0.65, hasAo: false }),
-    cloth: mkPbr('cloth', { rep: 2, metal: 0.0, rough: 0.9 }),
-    asphalt: mkPbr('asphalt', { rep: 4, metal: 0.04, rough: 0.72 }),
+    get asphalt() { return get('asphalt', { repX: 2, repY: 28, rough: 0.78, withNormal: true, tint: 0xd0d4da }); },
+    get concrete() { return get('concrete', { repX: 6, repY: 6, rough: 0.88, tint: 0xbec2c8 }); },
+    get cement() { return get('cement', { repX: 4, repY: 4, rough: 0.90, tint: 0xb0b5bc }); },
+    get wood() { return get('wood', { repX: 2, repY: 2, rough: 0.82 }); },
+    get brick() { return get('brick', { repX: 3, repY: 3, rough: 0.88 }); },
+    get metal() { return get('metal', { repX: 2, repY: 2, rough: 0.35, metal: 0.85 }); },
+    get stone() { return get('stone', { repX: 3, repY: 3, rough: 0.86 }); },
   };
 }
 
-export async function buildIslandTerrainMesh(textureLoader, texUrls) {
+export async function buildIslandTerrainMesh(textureLoader, texUrls, isMobile = false) {
   const size = 3400;
-  const segs = 210;
+  const segs = isMobile ? 136 : 200;
   const geo = new THREE.PlaneGeometry(size, size, segs, segs);
   geo.rotateX(-Math.PI / 2);
 
   const pos = geo.attributes.position;
   const colors = new Float32Array(pos.count * 3);
   const cSand = new THREE.Color(0xcab68d);
-  const cGrass = new THREE.Color(0x3a4c2a);
-  const cRock = new THREE.Color(0x504e4b);
-  const cAsphalt = new THREE.Color(0x272a2e);
+  const cGrass = new THREE.Color(0x41592e);
+  const cRock = new THREE.Color(0x55524d);
+  const cCityPark = new THREE.Color(0x3a4a2b);
   const cDesert = new THREE.Color(0xb88f5a);
   const tmp = new THREE.Color();
 
@@ -149,8 +159,7 @@ export async function buildIslandTerrainMesh(textureLoader, texUrls) {
     const slope = Math.hypot(hx - y, hz - y) / 6.0;
 
     if (y < 2.6) tmp.copy(cSand);
-    else if (isOnAsphaltRoad(x, z)) tmp.copy(cAsphalt);
-    else if (Math.abs(x) <= 300 && Math.abs(z) <= 280) tmp.setHex(0x383a3c);
+    else if (Math.abs(x) <= 230 && Math.abs(z) <= 230) tmp.copy(cCityPark);
     else if (slope > 0.42 || y > 48) tmp.copy(cRock);
     else if (x < -300 && z > 240) tmp.copy(cDesert);
     else tmp.copy(cGrass).lerp(cRock, THREE.MathUtils.clamp((y - 26) / 40, 0, 0.65));
@@ -162,10 +171,8 @@ export async function buildIslandTerrainMesh(textureLoader, texUrls) {
 
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-  // Set uv2 for AO map support
-  geo.setAttribute('uv2', geo.attributes.uv);
 
-  const loadTex = (url, repeat = 110) => {
+  const loadTex = (url, repeat = 95) => {
     try {
       const t = textureLoader.load(url);
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -176,20 +183,16 @@ export async function buildIslandTerrainMesh(textureLoader, texUrls) {
     }
   };
 
-  const grassMap = texUrls.grassDiff ? loadTex(texUrls.grassDiff, 110) : null;
-  const grassNor = texUrls.grassNor ? loadTex(texUrls.grassNor, 110) : null;
-  const grassRough = texUrls.grassRough ? loadTex(texUrls.grassRough, 110) : null;
-  const grassAo = texUrls.grassAo ? loadTex(texUrls.grassAo, 110) : null;
+  const grassMap = texUrls.grassDiff ? loadTex(texUrls.grassDiff, 95) : null;
+  const grassNor = (!isMobile && texUrls.grassNor) ? loadTex(texUrls.grassNor, 95) : null;
 
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
     map: grassMap,
     normalMap: grassNor,
-    normalScale: new THREE.Vector2(0.85, 0.85),
-    roughnessMap: grassRough,
-    aoMap: grassAo,
-    roughness: 0.88,
-    metalness: 0.04,
+    normalScale: new THREE.Vector2(0.75, 0.75),
+    roughness: 0.90,
+    metalness: 0.03,
   });
 
   const mesh = new THREE.Mesh(geo, mat);

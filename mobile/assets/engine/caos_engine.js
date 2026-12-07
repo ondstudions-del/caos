@@ -14,9 +14,7 @@ import { createRealisticCharacterActor } from './character_rig.js';
 import { CaosIslandWorld } from './world_island.js';
 
 // ============================================================================
-// CAOS MASTER 3D ENGINE — OND-S
-// WebGL2 PBR + Dynamic 5-Phase HDRI IBL + UnrealBloom + GLSL Sky/Ocean/Fire +
-// Real VFX Sprites + LOD Streaming + 14 Skeletal Animations + 9 Music Moods
+// CAOS MASTER 3D ENGINE — OND-S (Memory-Safe, Mobile-Optimized 60fps & OOM-Free)
 // ============================================================================
 
 function sendToFlutter(payload) {
@@ -32,6 +30,8 @@ function sendToFlutter(payload) {
   } catch (_) {}
 }
 
+const isMobileClient = typeof navigator !== 'undefined' && (navigator.maxTouchPoints > 0 || window.innerWidth < 1200);
+
 const canvas = document.getElementById('viewport');
 const crosshairEl = document.getElementById('crosshair');
 const hitmarkerEl = document.getElementById('hitmarker');
@@ -40,8 +40,8 @@ const worldPromptEl = document.getElementById('world-prompt');
 const loadingOverlayEl = document.getElementById('loading-overlay');
 const loadingTextEl = document.getElementById('loading-text');
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobileClient, powerPreference: 'high-performance' });
+renderer.setPixelRatio(isMobileClient ? Math.min(window.devicePixelRatio || 1, 1.1) : Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -50,15 +50,16 @@ renderer.toneMappingExposure = 1.08;
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x6e8599, 0.00052);
-const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.14, 6500);
+const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.14, isMobileClient ? 3600 : 6200);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.24, 0.42, 0.92);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.4, 0.92);
+bloomPass.enabled = !isMobileClient;
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
-// Dynamic 5-phase PolyHaven HDRI IBL Manager (Dawn / Day / Sunset / Night / Storm)
+// Lightweight IBL Environment (uses RoomEnvironment by default on mobile to avoid PMREM VRAM spikes)
 const pmrem = new THREE.PMREMGenerator(renderer);
 let currentEnvTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environment = currentEnvTex;
@@ -67,7 +68,7 @@ scene.environmentIntensity = 0.72;
 const rgbeLoader = new RGBELoader();
 let activeHdriPhase = '';
 function switchHdriPhase(phase) {
-  if (phase === activeHdriPhase) return;
+  if (isMobileClient || phase === activeHdriPhase) return;
   activeHdriPhase = phase;
   const map = {
     dawn: '/resources/hdri/aarfontein_dawn.hdr',
@@ -85,18 +86,17 @@ function switchHdriPhase(phase) {
     scene.environment = newEnv;
   }, undefined, () => {});
 }
-switchHdriPhase('day');
 
-const hemiLight = new THREE.HemisphereLight(0xa3c2e0, 0x3b352a, 0.75);
+const hemiLight = new THREE.HemisphereLight(0xa3c2e0, 0x3b352a, 0.82);
 scene.add(hemiLight);
 
 const sunLight = new THREE.DirectionalLight(0xfff1d6, 2.3);
 sunLight.position.set(160, 220, 110);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(2048, 2048);
+sunLight.shadow.mapSize.set(isMobileClient ? 1024 : 2048, isMobileClient ? 1024 : 2048);
 sunLight.shadow.camera.near = 2;
-sunLight.shadow.camera.far = 650;
-const dCam = 135;
+sunLight.shadow.camera.far = 520;
+const dCam = isMobileClient ? 85 : 130;
 sunLight.shadow.camera.left = -dCam;
 sunLight.shadow.camera.right = dCam;
 sunLight.shadow.camera.top = dCam;
@@ -110,10 +110,10 @@ scene.add(muzzleLight);
 
 const skyBundle = createAtmosphericSky();
 scene.add(skyBundle.mesh);
-const oceanBundle = createOceanWater();
+const oceanBundle = createOceanWater(isMobileClient);
 scene.add(oceanBundle.mesh);
 
-const RAIN_COUNT = 2400;
+const RAIN_COUNT = isMobileClient ? 900 : 2000;
 const rainGeo = new THREE.BufferGeometry();
 const rainPos = new Float32Array(RAIN_COUNT * 6);
 for (let i = 0; i < RAIN_COUNT; i++) {
@@ -128,7 +128,7 @@ rainLines.frustumCulled = false;
 scene.add(rainLines);
 
 const brZoneMesh = new THREE.Mesh(
-  new THREE.CylinderGeometry(1, 1, 260, 64, 1, true),
+  new THREE.CylinderGeometry(1, 1, 260, 48, 1, true),
   new THREE.MeshBasicMaterial({ color: 0xd93829, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false })
 );
 brZoneMesh.visible = false;
@@ -138,14 +138,24 @@ const gltfLoader = new GLTFLoader();
 const texLoader = new THREE.TextureLoader();
 const vfx = new CaosVfxSystem(scene, texLoader);
 const glbCache = new Map();
+const MAX_CACHED_GLBS = isMobileClient ? 38 : 90;
 const audio = new CaosAudioEngine();
 
 async function loadModelTemplate(modelId) {
   if (!modelId) return null;
-  if (glbCache.has(modelId)) return glbCache.get(modelId);
+  if (glbCache.has(modelId)) {
+    const val = glbCache.get(modelId);
+    glbCache.delete(modelId);
+    glbCache.set(modelId, val);
+    return val;
+  }
   return new Promise((resolve) => {
     gltfLoader.load(`/resources/models/${modelId}.glb`, (gltf) => {
       const entry = { scene: gltf.scene, animations: gltf.animations || [] };
+      if (glbCache.size >= MAX_CACHED_GLBS) {
+        const oldestKey = glbCache.keys().next().value;
+        glbCache.delete(oldestKey);
+      }
       glbCache.set(modelId, entry);
       resolve(entry);
     }, undefined, () => resolve(null));
@@ -207,7 +217,7 @@ const state = {
     heightMeters: 1.76, bodyBuild: 'athletic', topOutfit: 'chaqueta_desgastada',
   },
   player: {
-    x: -10, y: 3.6, z: 22, vy: 0, yaw: 0, pitch: -0.06, speed: 0,
+    x: -5, y: 3.6, z: 14, vy: 0, yaw: 0, pitch: -0.06, speed: 0,
     sprinting: false, crouching: false, grounded: true, swimming: false,
     equippedWeaponId: '', equippedWeaponDamage: 24,
     drivingVehicleId: null, vehicleFuel: 0, actor: null,
@@ -215,31 +225,28 @@ const state = {
   joy: { dx: 0, dy: 0 },
   keys: new Set(),
   draggingLook: false, lastPtrX: 0, lastPtrY: 0,
-  previewAngle: 0.35, previewFire: null, previewStageGroup: new THREE.Group(),
+  previewAngle: 0.35, previewStageGroup: new THREE.Group(),
   terrainMat: null, islandWorld: null,
   remotePlayers: new Map(), vehiclesData: new Map(), lootDrops: new Map(),
-  lastTelemetryMs: 0, stepAccum: 0,
+  lastTelemetryMs: 0, lastStreamCheckMs: 0, stepAccum: 0,
 };
 scene.add(state.previewStageGroup);
 
 let terrainPromise = null;
-async function ensureIslandTerrainAndWorld() {
+async function ensureIslandTerrainAndWorld(isPreview = false) {
   if (!terrainPromise) {
     terrainPromise = (async () => {
       loadingOverlayEl.style.display = 'flex';
-      loadingTextEl.textContent = 'Generando Isla San Marcos, mapas PBR y fauna local...';
+      loadingTextEl.textContent = 'Generando Nueva Santa Fe, calles y edificios...';
       const { mesh, material } = await buildIslandTerrainMesh(texLoader, {
         grassDiff: '/resources/textures/aerial_grass_rock_diff.jpg',
-        grassNor: '/resources/textures/aerial_grass_rock_nor.jpg',
-        grassRough: '/resources/textures/aerial_grass_rock_rough.jpg',
-        grassAo: '/resources/textures/grass_ao.jpg',
-      });
+        grassNor: isMobileClient ? null : '/resources/textures/aerial_grass_rock_nor.jpg',
+      }, isMobileClient);
       state.terrainMat = material;
       scene.add(mesh);
 
-      state.islandWorld = new CaosIslandWorld(scene, loadModelTemplate, texLoader);
-      loadingTextEl.textContent = 'Construyendo Nueva Santa Fe, Puerto Bolívar y Base Andina...';
-      await state.islandWorld.buildFullIsland();
+      state.islandWorld = new CaosIslandWorld(scene, loadModelTemplate, texLoader, { isMobile: isMobileClient });
+      await state.islandWorld.buildCityCore({ isPreview });
       state.worldBuilt = true;
       loadingOverlayEl.style.display = 'none';
     })();
@@ -265,12 +272,8 @@ async function rebuildPlayerCharacter() {
 
 async function setupPreviewOverlook() {
   while (state.previewStageGroup.children.length > 0) state.previewStageGroup.remove(state.previewStageGroup.children[0]);
-  const groundY = getTerrainHeight(-10, 22);
-  state.previewStageGroup.position.set(-10, groundY, 22);
-  const fire = createRealisticFireBundle(0.85);
-  fire.group.position.set(-1.7, 0.05, 0.6);
-  state.previewStageGroup.add(fire.group);
-  state.previewFire = fire;
+  const groundY = getTerrainHeight(-5, 14);
+  state.previewStageGroup.position.set(-5, groundY, 14);
   await rebuildPlayerCharacter();
 }
 
@@ -278,10 +281,10 @@ async function enterPlayableWorld(mode, pos) {
   state.mode = mode;
   state.previewStageGroup.visible = false;
   crosshairEl.style.display = 'block';
-  await ensureIslandTerrainAndWorld();
+  await ensureIslandTerrainAndWorld(false);
   if (pos) {
-    state.player.x = Number(pos.x) || -10;
-    state.player.z = Number(pos.z) || 22;
+    state.player.x = Number(pos.x) || -5;
+    state.player.z = Number(pos.z) || 14;
     if (pos.yaw !== undefined) state.player.yaw = Number(pos.yaw) || 0;
   }
   state.player.y = Math.max(-0.3, getTerrainHeight(state.player.x, state.player.z));
@@ -320,9 +323,9 @@ function syncLootDrops(drops) {
       const grp = new THREE.Group();
       const box = new THREE.Mesh(
         new THREE.BoxGeometry(0.95, 0.55, 0.65),
-        state.islandWorld?.pbr?.wood || new THREE.MeshStandardMaterial({ color: 0x5c4732, roughness: 0.85 })
+        new THREE.MeshStandardMaterial({ color: 0x5c4732, roughness: 0.85 })
       );
-      box.position.y = 0.28; box.castShadow = true;
+      box.position.y = 0.28;
       grp.add(box);
       const y = Math.max(0.0, getTerrainHeight(d.x, d.z));
       grp.position.set(d.x, y, d.z);
@@ -339,7 +342,6 @@ function handlePrimaryFire() {
   audio.unlock();
   if (state.mode === 'preview') return;
   if (!state.player.equippedWeaponId) {
-    // Unarmed melee punch!
     audio.playOneShot('punch', 0.72);
     if (state.player.actor) state.player.actor.playAction('fight', 450);
     return;
@@ -508,7 +510,7 @@ window.caosCommand = async function (cmd) {
         state.mode = 'preview';
         state.previewStageGroup.visible = true;
         crosshairEl.style.display = 'none';
-        await ensureIslandTerrainAndWorld();
+        await ensureIslandTerrainAndWorld(true);
         await setupPreviewOverlook();
       } else {
         await enterPlayableWorld(cmd.mode || 'open_world', cmd.spawn || cmd.position);
@@ -597,27 +599,27 @@ window.caosCommand = async function (cmd) {
     case 'set_quality': {
       const resScale = Number(cmd.resolutionScale) || state.resolutionScale || 1.0;
       state.resolutionScale = resScale;
-      const baseDpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      const baseDpr = Math.min(window.devicePixelRatio || 1, isMobileClient ? 1.25 : 1.75);
       if (cmd.quality === 'low') {
-        renderer.setPixelRatio(Math.max(0.6, resScale * 0.8));
+        renderer.setPixelRatio(Math.max(0.6, resScale * 0.75));
         renderer.shadowMap.enabled = false;
         bloomPass.enabled = false;
-        if (state.islandWorld) state.islandWorld.setLodDistance(450);
+        if (state.islandWorld) state.islandWorld.setLodDistance(420);
       } else if (cmd.quality === 'medium') {
-        renderer.setPixelRatio(Math.max(0.7, baseDpr * resScale * 0.9));
+        renderer.setPixelRatio(Math.max(0.7, baseDpr * resScale * 0.85));
         renderer.shadowMap.enabled = true;
         bloomPass.enabled = false;
-        if (state.islandWorld) state.islandWorld.setLodDistance(750);
+        if (state.islandWorld) state.islandWorld.setLodDistance(650);
       } else if (cmd.quality === 'ultra') {
-        renderer.setPixelRatio(Math.min(2.0, baseDpr * resScale));
+        renderer.setPixelRatio(Math.min(1.8, baseDpr * resScale));
         renderer.shadowMap.enabled = true;
         bloomPass.enabled = true;
-        if (state.islandWorld) state.islandWorld.setLodDistance(1600);
+        if (state.islandWorld) state.islandWorld.setLodDistance(1400);
       } else {
-        renderer.setPixelRatio(Math.min(1.5, baseDpr * resScale));
+        renderer.setPixelRatio(Math.min(1.4, baseDpr * resScale));
         renderer.shadowMap.enabled = true;
-        bloomPass.enabled = true;
-        if (state.islandWorld) state.islandWorld.setLodDistance(1100);
+        bloomPass.enabled = !isMobileClient;
+        if (state.islandWorld) state.islandWorld.setLodDistance(900);
       }
       composer.setSize(window.innerWidth, window.innerHeight);
       break;
@@ -641,7 +643,6 @@ function animate(now) {
   const wantRain = (state.weather === 'lluvia' || state.weather === 'tormenta') ? 1.0 : state.weather === 'niebla' ? 0.35 : 0.0;
   state.rainLevel = THREE.MathUtils.lerp(state.rainLevel, wantRain, dt * 1.4);
 
-  // Switch dynamic PolyHaven HDRI across 5 natural sky phases
   const targetPhase =
     state.rainLevel > 0.65 ? 'storm' :
     dayFactor < 0.15 ? 'night' :
@@ -681,12 +682,12 @@ function animate(now) {
   oceanBundle.uniforms.uFogDensity.value = fogDens;
 
   const effSun = sunY > -0.05 ? sunDir : new THREE.Vector3(-sunX, Math.abs(sunY) + 0.35, -sunZ).normalize();
-  sunLight.position.set(state.player.x + effSun.x * 240, state.player.y + effSun.y * 240, state.player.z + effSun.z * 240);
+  sunLight.position.set(state.player.x + effSun.x * 200, state.player.y + effSun.y * 200, state.player.z + effSun.z * 200);
   sunLight.target.position.set(state.player.x, state.player.y, state.player.z);
   sunLight.intensity = (0.35 + dayFactor * 2.25) * (1.0 - state.rainLevel * 0.55) + state.lightningFlash * 3.0;
   sunLight.color.setHex(0xfff1d6).lerp(new THREE.Color(0xff8c48), twilight * 0.65).lerp(new THREE.Color(0x8fa8d6), 1.0 - dayFactor);
-  hemiLight.intensity = 0.28 + dayFactor * 0.62 + state.lightningFlash * 0.9;
-  scene.environmentIntensity = 0.28 + dayFactor * 0.58;
+  hemiLight.intensity = 0.32 + dayFactor * 0.65 + state.lightningFlash * 0.9;
+  scene.environmentIntensity = 0.30 + dayFactor * 0.58;
 
   if (state.terrainMat) state.terrainMat.roughness = THREE.MathUtils.lerp(0.88, 0.24, state.rainLevel);
 
@@ -708,12 +709,17 @@ function animate(now) {
   if (state.islandWorld) state.islandWorld.update(dt, elapsed, dayFactor, state.blackout, camera);
 
   if (state.mode === 'preview') {
-    if (state.previewFire) state.previewFire.update(dt, elapsed);
     if (state.player.actor) { state.player.actor.update(dt); state.player.actor.setMotionState(0, false); }
-    state.previewAngle += dt * 0.14;
+    state.previewAngle += dt * 0.12;
     const anchor = state.previewStageGroup.position;
-    camera.position.set(anchor.x + Math.sin(state.previewAngle) * 3.2, anchor.y + 1.55, anchor.z + Math.cos(state.previewAngle) * 3.2);
-    camera.lookAt(anchor.x - 0.35, anchor.y + 1.15, anchor.z);
+    // Frame player nicely along Plaza Nueva Santa Fe boulevard showing buildings, palms, fountain & campfire behind!
+    const dist = 3.25;
+    camera.position.set(
+      anchor.x + Math.sin(state.previewAngle) * dist,
+      anchor.y + 1.52,
+      anchor.z + Math.cos(state.previewAngle) * dist
+    );
+    camera.lookAt(anchor.x - 0.15, anchor.y + 1.18, anchor.z - 6.0);
     composer.render();
     return;
   }
@@ -799,6 +805,12 @@ function animate(now) {
     rp.actor.update(dt);
   }
 
+  // Stream outer districts strictly on proximity every 1.5s (prevents mobile OOM crash!)
+  if (state.islandWorld && now - state.lastStreamCheckMs > 1500) {
+    state.lastStreamCheckMs = now;
+    state.islandWorld.streamNearbyRegions(state.player.x, state.player.z);
+  }
+
   const eyeH = state.player.crouching ? 1.1 : 1.62;
   if (state.thirdPerson) {
     const camDist = state.player.drivingVehicleId ? 6.8 : 3.6;
@@ -871,7 +883,7 @@ function animate(now) {
 
 (async () => {
   if (state.mode === 'preview') {
-    await ensureIslandTerrainAndWorld();
+    await ensureIslandTerrainAndWorld(true);
     await setupPreviewOverlook();
   } else {
     await enterPlayableWorld(state.mode, null);

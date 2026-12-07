@@ -3,17 +3,18 @@ import * as SkeletonUtils from './SkeletonUtils.js';
 
 // ============================================================================
 // CAOS REALISTIC RIGGED CHARACTER & WILDLIFE SYSTEM — OND-S
-// Supports all 14 skeletal animation states:
-// Idle, Walk, Run, Jump, Crouch, Shoot, Reload, Fight, Fall, Die, Swim, Drive,
-// Talk, Gesture — plus genuine 3D Wildlife Actors (Wolf, Deer, Bear, Horse,
-// Cow, Andean Condor).
+// Supports all 14 skeletal animation states & relaxed Idle posture (no T-pose)
+// Uses lightweight 870KB rigs on mobile/low-RAM to prevent WebView OOM crashes.
 // ============================================================================
 
 export function pickSurvivorModelId(appearance, highDetailShowcase = false) {
   const gender = appearance?.gender || 'male';
   const top = (appearance?.topOutfit || '').toLowerCase();
+  const isMobile = typeof navigator !== 'undefined' && (navigator.maxTouchPoints > 0 || (typeof window !== 'undefined' && window.innerWidth < 1200));
 
-  if (highDetailShowcase) {
+  // Only load 14MB+ showcase GLBs on desktop high-spec when explicitly showcasing;
+  // on mobile/tablets/emulators use the crisp 870KB rigged models that already include Idle/Walk/Run!
+  if (highDetailShowcase && !isMobile) {
     if (gender === 'female') {
       if (top.includes('tactico') || top.includes('militar')) return 'hd_female_soldier';
       if (top.includes('mecan') || top.includes('chaleco')) return 'hd_female_mechanic';
@@ -37,7 +38,6 @@ export function pickSurvivorModelId(appearance, highDetailShowcase = false) {
 }
 
 function buildSupplementalBoneClips(rootObj) {
-  // Find canonical skeleton bone names inside Vinish / standard humanoid rigs
   const findBone = (names) => {
     for (const n of names) {
       const b = rootObj.getObjectByName(n);
@@ -46,13 +46,14 @@ function buildSupplementalBoneClips(rootObj) {
     return null;
   };
 
-  const spine = findBone(['Spine', 'spine', 'mixamorigSpine']);
+  const spine = findBone(['Spine', 'spine', 'mixamorigSpine', 'Chest']);
   const head = findBone(['Head', 'head', 'mixamorigHead']);
-  const armR = findBone(['UpperArm_R', 'Arm_R', 'mixamorigRightArm']);
-  const armL = findBone(['UpperArm_L', 'Arm_L', 'mixamorigLeftArm']);
-  const foreR = findBone(['Forearm_R', 'mixamorigRightForeArm']);
-  const legR = findBone(['Thigh_R', 'Leg_R', 'mixamorigRightUpLeg']);
-  const legL = findBone(['Thigh_L', 'Leg_L', 'mixamorigLeftUpLeg']);
+  const armR = findBone(['UpperArm_R', 'Arm_R', 'RightArm', 'mixamorigRightArm']);
+  const armL = findBone(['UpperArm_L', 'Arm_L', 'LeftArm', 'mixamorigLeftArm']);
+  const foreR = findBone(['Forearm_R', 'LowerArm_R', 'RightForeArm', 'mixamorigRightForeArm']);
+  const foreL = findBone(['Forearm_L', 'LowerArm_L', 'LeftForeArm', 'mixamorigLeftForeArm']);
+  const legR = findBone(['Thigh_R', 'Leg_R', 'UpperLeg_R', 'RightUpLeg', 'mixamorigRightUpLeg']);
+  const legL = findBone(['Thigh_L', 'Leg_L', 'UpperLeg_L', 'LeftUpLeg', 'mixamorigLeftUpLeg']);
 
   const clips = {};
   const qTrack = (bone, times, eulers) => {
@@ -73,6 +74,15 @@ function buildSupplementalBoneClips(rootObj) {
     return valid.length ? new THREE.AnimationClip(name, dur, valid) : null;
   };
 
+  // Relaxed survival breathing Idle (prevents A-pose/T-pose when a GLB only has Walk/Run!)
+  clips.idle = mk('Idle', 2.4, [
+    qTrack(spine, [0, 1.2, 2.4], [[0.03, 0, 0], [0.06, 0, 0], [0.03, 0, 0]]),
+    qTrack(armR, [0, 1.2, 2.4], [[0.08, 0, -0.35], [0.11, 0, -0.32], [0.08, 0, -0.35]]),
+    qTrack(armL, [0, 1.2, 2.4], [[0.08, 0, 0.35], [0.11, 0, 0.32], [0.08, 0, 0.35]]),
+    qTrack(foreR, [0, 1.2, 2.4], [[-0.22, 0, 0], [-0.26, 0, 0], [-0.22, 0, 0]]),
+    qTrack(foreL, [0, 1.2, 2.4], [[-0.22, 0, 0], [-0.26, 0, 0], [-0.22, 0, 0]]),
+    qTrack(head, [0, 1.2, 2.4], [[0, -0.05, 0], [-0.03, 0.06, 0], [0, -0.05, 0]]),
+  ]);
   clips.jump = mk('Jump', 0.65, [
     qTrack(legR, [0, 0.3, 0.65], [[0, 0, 0], [-0.45, 0, 0], [0, 0, 0]]),
     qTrack(legL, [0, 0.3, 0.65], [[0, 0, 0], [0.25, 0, 0], [0, 0, 0]]),
@@ -204,11 +214,10 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
       if (key.includes('idle') && !actions.idle) actions.idle = mixer.clipAction(clip);
       else if (key.includes('walk') && !actions.walk) actions.walk = mixer.clipAction(clip);
       else if (key.includes('run') && !actions.run) actions.run = mixer.clipAction(clip);
-      else if (!actions.idle) actions.idle = mixer.clipAction(clip);
     }
   }
 
-  // Inject supplemental skeletal animation clips (Jump, Crouch, Shoot, Reload, Fight, Swim, Drive, Fall, Die, Talk, Gesture)
+  // Always inject supplemental clips (including natural Idle breathing if model only shipped Walk/Run)
   const extraClips = buildSupplementalBoneClips(clone);
   for (const [k, clip] of Object.entries(extraClips)) {
     if (clip && !actions[k]) actions[k] = mixer.clipAction(clip);
@@ -221,6 +230,7 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
 
   const handBone =
     clone.getObjectByName('Hand_R') ||
+    clone.getObjectByName('RightHand') ||
     clone.getObjectByName('mixamorigRightHand') ||
     clone.getObjectByName('hand_r');
   const weaponAnchor = new THREE.Group();
@@ -276,7 +286,6 @@ export async function createRealisticCharacterActor(loadModelFn, appearance = {}
         weaponAnchor.remove(weaponAnchor.children[0]);
       }
       if (!weaponId) return;
-      // Prefer high-detail Vinish realistic weapon variants when available
       const mapped =
         weaponId === 'wpn_service_pistol' ? 'wpn_vinish_pistol' :
         weaponId === 'wpn_assault_carbine' ? 'wpn_vinish_assault_rifle' :
