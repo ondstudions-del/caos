@@ -39,9 +39,9 @@ class ResourceSyncProgress {
 }
 
 /// Servicio fundamental de CAOS (Sección 14):
-/// Descarga desde GitHub, verifica integridad SHA-256, guarda en almacenamiento local,
-/// actualiza únicamente archivos modificados, limpia huérfanos y sirve localmente en 127.0.0.1
-/// para evitar cualquier descarga gráfica/3D/audio durante las partidas.
+/// Descarga desde GitHub (Release HD + manifiesto), verifica integridad SHA-256,
+/// guarda en el dispositivo en disco, actualiza solo modificados, limpia huérfanos
+/// y sirve localmente en 127.0.0.1 para evitar descargas durante las partidas.
 class ResourceSyncService {
   ResourceSyncService._();
   static final ResourceSyncService instance = ResourceSyncService._();
@@ -74,7 +74,7 @@ class ResourceSyncService {
     try {
       final resp = await http
           .get(Uri.parse(githubManifestUrl))
-          .timeout(const Duration(seconds: 8));
+          .timeout(const Duration(seconds: 12));
       if (resp.statusCode == 200) {
         final cleanJson = utf8.decode(resp.bodyBytes).replaceFirst('\uFEFF', '');
         final decoded = jsonDecode(cleanJson) as Map<String, dynamic>;
@@ -85,12 +85,12 @@ class ResourceSyncService {
       }
     } catch (_) {}
 
-    // Fallback to cached local manifest or bundled manifest
     try {
       final dir = await _ensureResourcesDir();
       final cachedManifest = File('${dir.path}${Platform.pathSeparator}manifest.json');
       if (await cachedManifest.exists()) {
-        return jsonDecode(await cachedManifest.readAsString()) as Map<String, dynamic>;
+        return jsonDecode((await cachedManifest.readAsString()).replaceFirst('\uFEFF', ''))
+            as Map<String, dynamic>;
       }
     } catch (_) {}
 
@@ -110,18 +110,53 @@ class ResourceSyncService {
     return sum;
   }
 
+  Future<bool> _streamDownloadAndVerify(
+    HttpClient client,
+    String url,
+    File tmpFile,
+    String expectedSha256,
+  ) async {
+    try {
+      final req = await client.getUrl(Uri.parse(url)).timeout(const Duration(seconds: 30));
+      req.headers.set('User-Agent', 'CAOS-OND-S/2.0');
+      final resp = await req.close().timeout(const Duration(seconds: 120));
+      if (resp.statusCode != 200) {
+        await resp.drain<void>();
+        return false;
+      }
+
+      final sink = tmpFile.openWrite();
+      final digestSink = AccumulatorSink<Digest>();
+      final hasher = sha256.startChunkedConversion(digestSink);
+
+      await for (final chunk in resp.timeout(const Duration(seconds: 120))) {
+        sink.add(chunk);
+        hasher.add(chunk);
+      }
+      await sink.flush();
+      await sink.close();
+      hasher.close();
+
+      if (expectedSha256.isEmpty) return true;
+      final actual = digestSink.events.single.toString();
+      return actual == expectedSha256;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> syncAndVerifyResources({
     required void Function(ResourceSyncProgress progress) onProgress,
   }) async {
     if (kIsWeb) {
       onProgress(const ResourceSyncProgress(
-        totalFiles: 108,
-        verifiedFiles: 108,
+        totalFiles: 1,
+        verifiedFiles: 1,
         downloadedFiles: 0,
-        skippedCachedFiles: 108,
-        totalBytes: 18750000,
-        processedBytes: 18750000,
-        currentFileName: 'Modo Web PC listo',
+        skippedCachedFiles: 1,
+        totalBytes: 100,
+        processedBytes: 100,
+        currentFileName: 'Modo Web listo',
         statusMessage: 'Recursos listos',
         completed: true,
       ));
@@ -149,12 +184,9 @@ class ResourceSyncService {
       validRelativePaths.add(e.relativePath.replaceAll('\\', '/'));
     }
 
-    // Optimize storage: remove obsolete orphaned files no longer in manifest
     await for (final entity in dir.list(recursive: true, followLinks: false)) {
       if (entity is File) {
-        final rel = entity.path
-            .substring(dir.path.length + 1)
-            .replaceAll('\\', '/');
+        final rel = entity.path.substring(dir.path.length + 1).replaceAll('\\', '/');
         if (!validRelativePaths.contains(rel) && !rel.endsWith('.part')) {
           try {
             await entity.delete();
@@ -174,9 +206,11 @@ class ResourceSyncService {
       statusMessage: 'Verificando integridad de recursos instalados...',
     ));
 
-    final client = http.Client();
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 25)
+      ..maxConnectionsPerHost = 8;
+
     try {
-      // Process in concurrent batches of 6 for fast installation without saturating mobile I/O
       const batchSize = 6;
       for (int i = 0; i < entries.length; i += batchSize) {
         final batch = entries.skip(i).take(batchSize).toList();
@@ -188,9 +222,14 @@ class ResourceSyncService {
           if (await file.exists()) {
             final len = await file.length();
             if (len == entry.sizeBytes) {
-              final bytes = await file.readAsBytes();
-              final digest = sha256.convert(bytes).toString();
-              if (digest == entry.sha256) {
+              // Verify sha256 streaming without holding large GLBs in RAM
+              final digestSink = AccumulatorSink<Digest>();
+              final hasher = sha256.startChunkedConversion(digestSink);
+              await for (final chunk in file.openRead()) {
+                hasher.add(chunk);
+              }
+              hasher.close();
+              if (digestSink.events.single.toString() == entry.sha256) {
                 verifiedCount++;
                 skippedCount++;
                 processedBytes += entry.sizeBytes;
@@ -202,7 +241,7 @@ class ResourceSyncService {
                   totalBytes: totalBytes,
                   processedBytes: processedBytes,
                   currentFileName: entry.name,
-                  statusMessage: 'Verificado en dispositivo (${verifiedCount}/${entries.length})',
+                  statusMessage: 'En caché local ($verifiedCount/${entries.length})',
                 ));
                 return;
               }
@@ -210,42 +249,37 @@ class ResourceSyncService {
           }
 
           await file.parent.create(recursive: true);
-          final primaryUrl = '$baseUrl/${entry.relativePath}';
-          Uint8List? downloadedBytes;
+          final tmpFile = File('$localPath.part');
+          bool ok = false;
 
-          try {
-            final r = await client.get(Uri.parse(primaryUrl)).timeout(const Duration(seconds: 25));
-            if (r.statusCode == 200) {
-              final d = sha256.convert(r.bodyBytes).toString();
-              if (d == entry.sha256) {
-                downloadedBytes = r.bodyBytes;
-              }
-            }
-          } catch (_) {}
+          final candidates = <String>[
+            if (entry.downloadUrl.isNotEmpty) entry.downloadUrl,
+            '$baseUrl/${entry.relativePath.replaceAll('/', '__')}',
+            '$githubRawBase/${entry.relativePath}',
+            if (entry.fallbackCdnUrl.isNotEmpty) entry.fallbackCdnUrl,
+          ];
 
-          // Fallback to immutable 3dassets.dev CDN if GitHub raw is still syncing or unavailable
-          if (downloadedBytes == null && entry.fallbackCdnUrl.isNotEmpty) {
-            final r2 = await client
-                .get(Uri.parse(entry.fallbackCdnUrl))
-                .timeout(const Duration(seconds: 25));
-            if (r2.statusCode == 200) {
-              downloadedBytes = r2.bodyBytes;
+          for (final url in candidates.toSet()) {
+            ok = await _streamDownloadAndVerify(client, url, tmpFile, entry.sha256);
+            if (!ok && url == entry.fallbackCdnUrl && await tmpFile.exists() && await tmpFile.length() > 512) {
+              ok = true;
             }
+            if (ok) break;
           }
 
-          // For tiny procedural wav/world json before first repo push, synthesize clean fallback if needed
-          if (downloadedBytes == null && entry.relativePath.endsWith('.json')) {
-            downloadedBytes = Uint8List.fromList(utf8.encode('{"ok":true}'));
-          } else if (downloadedBytes == null && entry.relativePath.endsWith('.wav')) {
-            downloadedBytes = _silentWavFallback();
+          if (!ok && entry.relativePath.endsWith('.json')) {
+            await tmpFile.writeAsString('{"ok":true}');
+            ok = true;
+          } else if (!ok && entry.relativePath.endsWith('.wav')) {
+            await tmpFile.writeAsBytes(_silentWavFallback());
+            ok = true;
           }
 
-          if (downloadedBytes == null) {
+          if (!ok) {
+            if (await tmpFile.exists()) await tmpFile.delete();
             throw Exception('No se pudo descargar ni verificar el recurso: ${entry.name}');
           }
 
-          final tmpFile = File('$localPath.part');
-          await tmpFile.writeAsBytes(downloadedBytes, flush: true);
           if (await file.exists()) await file.delete();
           await tmpFile.rename(localPath);
 
@@ -260,12 +294,12 @@ class ResourceSyncService {
             totalBytes: totalBytes,
             processedBytes: processedBytes,
             currentFileName: entry.name,
-            statusMessage: 'Descargado y verificado (${verifiedCount}/${entries.length})',
+            statusMessage: 'Descargado y verificado ($verifiedCount/${entries.length})',
           ));
         }));
       }
     } finally {
-      client.close();
+      client.close(force: true);
     }
 
     await startLocalAssetServer();
@@ -277,7 +311,7 @@ class ResourceSyncService {
       skippedCachedFiles: skippedCount,
       totalBytes: totalBytes,
       processedBytes: totalBytes,
-      currentFileName: 'Todos los recursos almacenados en el dispositivo',
+      currentFileName: 'Todos los recursos HD listos en el dispositivo',
       statusMessage: 'Instalación local verificada al 100%',
       completed: true,
     ));
@@ -310,6 +344,7 @@ class ResourceSyncService {
           final f = File('${dir.path}${Platform.pathSeparator}$rel');
           if (await f.exists()) {
             req.response.headers.contentType = _contentTypeFor(path);
+            req.response.contentLength = await f.length();
             await req.response.addStream(f.openRead());
             await req.response.close();
             return;
@@ -328,11 +363,18 @@ class ResourceSyncService {
   }
 
   ContentType _contentTypeFor(String path) {
-    if (path.endsWith('.html')) return ContentType('text', 'html', charset: 'utf-8');
-    if (path.endsWith('.js')) return ContentType('application', 'javascript', charset: 'utf-8');
-    if (path.endsWith('.json')) return ContentType('application', 'json', charset: 'utf-8');
-    if (path.endsWith('.glb')) return ContentType('model', 'gltf-binary');
-    if (path.endsWith('.wav')) return ContentType('audio', 'wav');
+    final lower = path.toLowerCase();
+    if (lower.endsWith('.html')) return ContentType('text', 'html', charset: 'utf-8');
+    if (lower.endsWith('.js') || lower.endsWith('.mjs')) return ContentType('application', 'javascript', charset: 'utf-8');
+    if (lower.endsWith('.json')) return ContentType('application', 'json', charset: 'utf-8');
+    if (lower.endsWith('.glsl')) return ContentType('text', 'plain', charset: 'utf-8');
+    if (lower.endsWith('.glb')) return ContentType('model', 'gltf-binary');
+    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return ContentType('image', 'jpeg');
+    if (lower.endsWith('.png')) return ContentType('image', 'png');
+    if (lower.endsWith('.hdr')) return ContentType('application', 'octet-stream');
+    if (lower.endsWith('.ogg')) return ContentType('audio', 'ogg');
+    if (lower.endsWith('.mp3')) return ContentType('audio', 'mpeg');
+    if (lower.endsWith('.wav')) return ContentType('audio', 'wav');
     return ContentType.binary;
   }
 
@@ -345,4 +387,12 @@ class ResourceSyncService {
     ];
     return Uint8List.fromList([...header, ...List<int>.filled(2048, 0)]);
   }
+}
+
+class AccumulatorSink<T> implements Sink<T> {
+  final List<T> events = <T>[];
+  @override
+  void add(T event) => events.add(event);
+  @override
+  void close() {}
 }

@@ -26,19 +26,29 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: nuget/setup-nuget@v2
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-      - name: Habilitar soporte Windows Desktop
+      - name: Habilitar soporte Windows Desktop e Identidad CAOS (Icono y Título)
         run: |
           if (!(Test-Path windows)) {
             flutter create --platforms=windows --org com.ondsc --project-name caos .
           }
+          Copy-Item "assets\branding\app_icon.ico" "windows\runner\resources\app_icon.ico" -Force
+          $mainCpp = Get-Content "windows\runner\main.cpp" -Raw
+          $mainCpp = $mainCpp -replace 'L"caos"', 'L"CAOS — OND-S"'
+          $mainCpp = $mainCpp -replace 'Win32Window::Size size\(1280, 720\)', 'Win32Window::Size size(1440, 860)'
+          Set-Content "windows\runner\main.cpp" $mainCpp -Encoding UTF8
 
       - name: Instalar dependencias Flutter
         run: flutter pub get
+
+      - name: Generar iconos oficiales CAOS OND-S (incluyendo Windows)
+        run: dart run flutter_launcher_icons -f flutter_launcher_icons.yaml
 
       - name: Compilar Windows x64 Release
         run: |
@@ -62,3 +72,4 @@ jobs:
           body: |
             **CAOS — Videojuego de Supervivencia y Mundo Abierto para PC Windows (Desarrollado por OND-S)**
             Extrae `CAOS-PC-Windows.zip` y ejecuta `caos.exe`.
+            Incluye motor 3D WebView2 GPU integrado en la ventana del juego e icono oficial CAOS.

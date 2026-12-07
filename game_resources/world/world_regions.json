@@ -1,84 +1,69 @@
 {
-    "worldId":  "republica_valhara_caos_v1",
-    "worldName":  "República Federal del Mirador (Zona Colapsada)",
-    "sizeMeters":  [
-                       2400,
-                       2400
-                   ],
-    "zeroNpcs":  true,
-    "zeroZombies":  true,
-    "regions":  [
-                    {
-                        "id":  "puerto_caribe",
-                        "name":  "Puerto Bolívar (Costa Abandonada)",
-                        "biome":  "coastal_urban",
-                        "center":  [
-                                       -680,
-                                       -640
-                                   ],
-                        "radius":  450,
-                        "ambientTempC":  31.5,
-                        "description":  "Antiguo puerto comercial caribeño saqueado, con aduanas oxidadas, playas desoladas y palmeras quebradas."
-                    },
-                    {
-                        "id":  "ciudad_capital",
-                        "name":  "Nueva Santa Fe (Capital en Ruinas)",
-                        "biome":  "abandoned_metropolis",
-                        "center":  [
-                                       0,
-                                       0
-                                   ],
-                        "radius":  520,
-                        "ambientTempC":  23,
-                        "description":  "Centro financiero, Hospital Central, Universidad Nacional, Banco de la República, Centro Comercial El Dorado y Comando de Policía abandonados."
-                    },
-                    {
-                        "id":  "comuna_mirador",
-                        "name":  "Lomas del Mirador (Barrios Populares)",
-                        "biome":  "hillside_barrio",
-                        "center":  [
-                                       540,
-                                       -220
-                                   ],
-                        "radius":  380,
-                        "ambientTempC":  21,
-                        "description":  "Laderas de ladrillo y teja con callejones estrechos, escaleras de piedra, viviendas vacías y negocios cerrados."
-                    },
-                    {
-                        "id":  "cordillera_paramo",
-                        "name":  "Paso Andino La Cumbre (Montaña y Frontera)",
-                        "biome":  "andean_mountain",
-                        "center":  [
-                                       680,
-                                       660
-                                   ],
-                        "radius":  460,
-                        "ambientTempC":  9.5,
-                        "description":  "Carretera de montaña destruida, antiguo puesto fronterizo militar, antenas de radio y frío intenso de páramo."
-                    },
-                    {
-                        "id":  "llanos_orientales",
-                        "name":  "Sabana del Orinoco (Llanuras y Fincas)",
-                        "biome":  "plains_rural",
-                        "center":  [
-                                       -580,
-                                       560
-                                   ],
-                        "radius":  480,
-                        "ambientTempC":  28.5,
-                        "description":  "Extensas llanuras, caseríos desolados, gasolinera abandonada en la troncal y bosque húmedo."
-                    },
-                    {
-                        "id":  "desierto_medanos",
-                        "name":  " Dunas de Paraguaná (Zona Árida Militar)",
-                        "biome":  "arid_desert",
-                        "center":  [
-                                       60,
-                                       -780
-                                   ],
-                        "radius":  390,
-                        "ambientTempC":  37,
-                        "description":  "Desierto costero con escasez extrema de agua, formaciones rocosas y antigua base blindada del ejército."
-                    }
-                ]
+  "worldName": "Isla Soberana de San Marcos",
+  "developer": "OND-S",
+  "version": "2.0.0",
+  "islandSizeMeters": 3200,
+  "seaLevelMeters": 0.0,
+  "regions": [
+    {
+      "id": "ciudad_capital",
+      "name": "Nueva Santa Fe (Capital Costera)",
+      "biome": "urban_coastal_ruin",
+      "center": { "x": 0, "z": 20 },
+      "radius": 320,
+      "ambientTempC": 26.5,
+      "danger": "Crítico (Combate Urbano y Saqueo)",
+      "pois": ["Hospital Central", "Estación de Policía", "Banco Nacional", "Centro Comercial", "Universidad Nacional", "Plaza de los Caídos"]
+    },
+    {
+      "id": "barrio_lomas",
+      "name": "Lomas del Mirador (Barrios en Ladera)",
+      "biome": "hillside_barrio",
+      "center": { "x": -480, "z": -10 },
+      "radius": 240,
+      "ambientTempC": 23.0,
+      "danger": "Alto (Emboscadas y Refugios en Azoteas)",
+      "pois": ["Casas Coloniales", "Viviendas en Ladera", "Tienda de Barrio", "Callejones"]
+    },
+    {
+      "id": "montana_andina",
+      "name": "Paso Andino La Cumbre (Base Militar)",
+      "biome": "mountain_jungle_military",
+      "center": { "x": 40, "z": -640 },
+      "radius": 340,
+      "ambientTempC": 12.0,
+      "danger": "Extremo (Armamento Militar Pesado y Niebla)",
+      "pois": ["Base Militar Central", "Aeródromo Abandonado", "Prisión Fortificada", "Cascada de la Cumbre"]
+    },
+    {
+      "id": "playa_puerto",
+      "name": "Puerto Bolívar (Bahía y Muelle)",
+      "biome": "tropical_harbor_coast",
+      "center": { "x": 680, "z": 460 },
+      "radius": 320,
+      "ambientTempC": 30.0,
+      "danger": "Moderado (Embarcaciones y Suministros Portuarios)",
+      "pois": ["Faro del Puerto", "Muelle Pesquero", "Astilleros y Grúas", "Palafitos y Casas de Playa"]
+    },
+    {
+      "id": "sabana_llanos",
+      "name": "Sabana y Selva del Orinoco",
+      "biome": "tropical_plains_river",
+      "center": { "x": 540, "z": -120 },
+      "radius": 360,
+      "ambientTempC": 28.5,
+      "danger": "Moderado (Vehículos, Gasolinera y Ríos)",
+      "pois": ["Gasolinera del Valle", "Embarcadero Fluvial", "Cabañas en Selva", "Finca Rural"]
+    },
+    {
+      "id": "desierto_paraguana",
+      "name": "Dunas de Paraguaná (Península Árida)",
+      "biome": "arid_coastal_desert",
+      "center": { "x": -620, "z": 520 },
+      "radius": 300,
+      "ambientTempC": 37.5,
+      "danger": "Alto (Deshidratación Severa y Terreno Expuesto)",
+      "pois": ["Caserío de Adobe", "Antena de Telecomunicaciones", "Puesto Fronterizo"]
+    }
+  ]
 }

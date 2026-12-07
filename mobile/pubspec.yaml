@@ -14,7 +14,7 @@ dependencies:
   crypto: ^3.0.6
   path_provider: ^2.1.5
   shared_preferences: ^2.3.5
-  webview_flutter: ^4.10.0
+  flutter_inappwebview: ^6.2.0-beta.3
 
 dev_dependencies:
   flutter_test:
@@ -30,5 +30,24 @@ flutter:
     - assets/engine/GLTFLoader.js
     - assets/engine/SkeletonUtils.js
     - assets/engine/BufferGeometryUtils.js
+    - assets/engine/audio_engine.js
+    - assets/engine/character_rig.js
+    - assets/engine/world_island.js
+    - assets/engine/caos_engine.js
     - assets/engine/caos_world.html
     - assets/engine/fallback_manifest.json
+    - assets/engine/shaders/caos_shaders.js
+    - assets/engine/shaders/island_terrain.js
+    - assets/engine/jsm/loaders/RGBELoader.js
+    - assets/engine/jsm/environments/RoomEnvironment.js
+    - assets/engine/jsm/postprocessing/EffectComposer.js
+    - assets/engine/jsm/postprocessing/MaskPass.js
+    - assets/engine/jsm/postprocessing/RenderPass.js
+    - assets/engine/jsm/postprocessing/UnrealBloomPass.js
+    - assets/engine/jsm/postprocessing/ShaderPass.js
+    - assets/engine/jsm/postprocessing/OutputPass.js
+    - assets/engine/jsm/postprocessing/Pass.js
+    - assets/engine/jsm/shaders/LuminosityHighPassShader.js
+    - assets/engine/jsm/shaders/CopyShader.js
+    - assets/engine/jsm/shaders/OutputShader.js
+    - assets/engine/jsm/utils/BufferGeometryUtils.js

@@ -13,11 +13,11 @@ class ResourceInstallerScreen extends StatefulWidget {
 
 class _ResourceInstallerScreenState extends State<ResourceInstallerScreen> {
   ResourceSyncProgress _progress = const ResourceSyncProgress(
-    totalFiles: 108,
+    totalFiles: 231,
     verifiedFiles: 0,
     downloadedFiles: 0,
     skippedCachedFiles: 0,
-    totalBytes: 18750000,
+    totalBytes: 365617152,
     processedBytes: 0,
     currentFileName: 'Conectando al repositorio de recursos CAOS (GitHub)...',
     statusMessage: 'Inicializando gestor local de recursos...',

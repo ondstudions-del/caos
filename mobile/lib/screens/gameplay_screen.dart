@@ -74,6 +74,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
 
   // Virtual Joystick state
   Offset _joyDelta = Offset.zero;
+  bool _modalOpen = false;
 
   bool get _isDesktopLayout {
     if (kIsWeb) return true;
@@ -81,6 +82,8 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         defaultTargetPlatform == TargetPlatform.macOS ||
         defaultTargetPlatform == TargetPlatform.linux;
   }
+
+  bool get _isWindowsNative => !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 
   @override
   void initState() {
@@ -473,13 +476,13 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
     final vit = char.vitals;
     final activeWpn = char.equipped['primaryWeapon'] ?? char.equipped['secondaryWeapon'] ?? char.equipped['meleeWeapon'];
 
-    return Scaffold(
-      backgroundColor: CaosColors.bgObsidian,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // 1. Hardware-Accelerated 3D Open World Viewport
-          Caos3DViewport(
+    final viewport3d = _modalOpen && _isWindowsNative
+        ? Container(
+            color: CaosColors.bgObsidian,
+            alignment: Alignment.center,
+            child: const Text('Motor 3D pausado mientras consultas el menú táctico', style: TextStyle(color: CaosColors.textMuted)),
+          )
+        : Caos3DViewport(
             controller: _world3d,
             initialModeCommand: {
               'action': 'set_mode',
@@ -487,145 +490,215 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
               'spawn': {'x': _x, 'z': _z},
             },
             onEngineEvent: _handleEngineEvent,
-          ),
+          );
 
-          // 2. Top Survival & Compass HUD
+    final topHudBar = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 196,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: const Color(0xCC0C1015),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: CaosColors.borderSteel),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _vitalBar('SALUD', vit.health, CaosColors.crimsonDanger),
+              _vitalBar('HAMBRE', vit.hunger, CaosColors.amberAccent),
+              _vitalBar('SED', vit.thirst, CaosColors.waterCyan),
+              _vitalBar('ENERGÍA / SUEÑO', vit.sleep, CaosColors.emeraldSafe),
+              const SizedBox(height: 3),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Temp: ${vit.bodyTempC.toStringAsFixed(1)}°C',
+                    style: const TextStyle(color: CaosColors.textSecondary, fontSize: 10, fontWeight: FontWeight.w700),
+                  ),
+                  Text(
+                    vit.bleeding ? 'SANGRANDO' : vit.sickness != 'ninguna' ? vit.sickness.toUpperCase() : 'ESTABLE',
+                    style: TextStyle(
+                      color: vit.bleeding || vit.sickness != 'ninguna' ? CaosColors.crimsonDanger : CaosColors.emeraldSafe,
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const Spacer(),
+        Flexible(
+          flex: 3,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(
+              color: const Color(0xCC0C1015),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: CaosColors.borderSteel),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${_compassCardinal()}  ·  GPS (${_x.toInt()}, ${_z.toInt()})  ·  $_worldClock  ·  ${_weather.toUpperCase()}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: CaosColors.amberBright,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.8,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _regionName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: CaosColors.textPrimary, fontSize: 11, fontWeight: FontWeight.w700),
+                ),
+                if (widget.mode == 'battle_royale')
+                  Text(
+                    'BATTLE ROYALE (${widget.brSubMode.toUpperCase()} · Escuadrón $_brTeamId) · Vivos: $_brAlive/$_brTotal · Bajas: $_brKills · Zona Fase ${_safeZone?['phase'] ?? 1} (${(_safeZone?['radius'] as num?)?.toInt() ?? 1100}m)',
+                    style: TextStyle(
+                      color: _outsideSafeZone ? CaosColors.crimsonDanger : CaosColors.emeraldSafe,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  )
+                else if (_activeCrisisTitle.isNotEmpty)
+                  Tooltip(
+                    message: _activeCrisisDesc,
+                    child: Text(
+                      'EVENTO GLOBAL: $_activeCrisisTitle · Jugadores cercanos: $_onlineRealPlayers',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: CaosColors.crimsonDanger, fontSize: 9.5, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const Spacer(),
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: const Color(0xCC0C1015),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: CaosColors.borderSteel),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _hudIconBtn(Icons.map_outlined, 'Mapa y GPS', _openMapGpsModal),
+              _hudIconBtn(Icons.backpack_outlined, 'Mochila', _openBackpackModal),
+              _hudIconBtn(Icons.settings_input_antenna, 'Radio / Teléfono', _openCommsModal),
+              if (widget.mode == 'open_world') _hudIconBtn(Icons.construction, 'Refugio / Construir', _openShelterModal),
+              _hudIconBtn(Icons.exit_to_app, 'Salir', () async {
+                await CaosApiService.instance.disconnectImmediately();
+                widget.onExitToMenu();
+              }),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final bottomBar = Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        if (!_isDesktopLayout)
+          _buildMobileJoystick()
+        else
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xCC0C1015),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: CaosColors.borderSteel),
+            ),
+            child: const Text(
+              'PC: WASD Mover · Shift Correr · Click Disparar · Click Der Apuntar · E Interactuar · V 1ª/3ª Persona · C Agacharse',
+              style: TextStyle(color: CaosColors.textSecondary, fontSize: 11),
+            ),
+          ),
+        const Spacer(),
+        if (_interactLabel != null && _isWindowsNative)
+          Padding(
+            padding: const EdgeInsets.only(right: 10),
+            child: ElevatedButton.icon(
+              onPressed: () => _world3d.sendCommand({'action': 'action_btn', 'btn': 'interact'}),
+              icon: const Icon(Icons.touch_app, size: 15),
+              label: Text('[E] $_interactLabel', style: const TextStyle(fontSize: 11.5)),
+            ),
+          ),
+        Container(
+          margin: const EdgeInsets.only(bottom: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: const Color(0xD80E1217),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: CaosColors.borderSteel),
+          ),
+          child: _drivingVehicleId != null
+              ? Text(
+                  'VEHÍCULO · ${(_speedMps * 3.6).abs().toInt()} km/h · Gasolina: ${_vehicleFuel?.toStringAsFixed(1) ?? '0.0'} L',
+                  style: const TextStyle(color: CaosColors.amberBright, fontSize: 12, fontWeight: FontWeight.w800),
+                )
+              : Text(
+                  activeWpn != null
+                      ? '${activeWpn['name']} ${activeWpn['ammo'] != null ? '· Munición: ${activeWpn['ammo']}' : '· Cuerpo a cuerpo'}'
+                      : 'DESARMADO (Explora edificios para hallar armas)',
+                  style: const TextStyle(color: CaosColors.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w800),
+                ),
+        ),
+        const Spacer(),
+        if (!_isDesktopLayout) _buildMobileCombatButtons(),
+      ],
+    );
+
+    // On Windows PC, WebView2 HWND renders above Flutter Layers — use clean non-overlapping desktop framing.
+    if (_isWindowsNative) {
+      return Scaffold(
+        backgroundColor: CaosColors.bgObsidian,
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+                child: topHudBar,
+              ),
+              Expanded(child: viewport3d),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+                child: bottomBar,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Scaffold(
+      backgroundColor: CaosColors.bgObsidian,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          viewport3d,
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Left Survival Vitals Cluster
-                      Container(
-                        width: 196,
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xCC0C1015),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: CaosColors.borderSteel),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _vitalBar('SALUD', vit.health, CaosColors.crimsonDanger),
-                            _vitalBar('HAMBRE', vit.hunger, CaosColors.amberAccent),
-                            _vitalBar('SED', vit.thirst, CaosColors.waterCyan),
-                            _vitalBar('ENERGÍA / SUEÑO', vit.sleep, CaosColors.emeraldSafe),
-                            const SizedBox(height: 3),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Temp: ${vit.bodyTempC.toStringAsFixed(1)}°C',
-                                  style: const TextStyle(color: CaosColors.textSecondary, fontSize: 10, fontWeight: FontWeight.w700),
-                                ),
-                                Text(
-                                  vit.bleeding ? 'SANGRANDO' : vit.sickness != 'ninguna' ? vit.sickness.toUpperCase() : 'ESTABLE',
-                                  style: TextStyle(
-                                    color: vit.bleeding || vit.sickness != 'ninguna'
-                                        ? CaosColors.crimsonDanger
-                                        : CaosColors.emeraldSafe,
-                                    fontSize: 9.5,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const Spacer(),
-
-                      // Center Compass, GPS Coordinates, Region & Dynamic World Event
-                      Flexible(
-                        flex: 3,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                          decoration: BoxDecoration(
-                            color: const Color(0xCC0C1015),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: CaosColors.borderSteel),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '${_compassCardinal()}  ·  GPS (${_x.toInt()}, ${_z.toInt()})  ·  $_worldClock  ·  ${_weather.toUpperCase()}',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: CaosColors.amberBright,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 0.8,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                _regionName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(color: CaosColors.textPrimary, fontSize: 11, fontWeight: FontWeight.w700),
-                              ),
-                              if (widget.mode == 'battle_royale')
-                                Text(
-                                  'BATTLE ROYALE (${widget.brSubMode.toUpperCase()} · Escuadrón $_brTeamId) · Vivos: $_brAlive/$_brTotal · Bajas: $_brKills · Zona Fase ${_safeZone?['phase'] ?? 1} (${(_safeZone?['radius'] as num?)?.toInt() ?? 1100}m)',
-                                  style: TextStyle(
-                                    color: _outsideSafeZone ? CaosColors.crimsonDanger : CaosColors.emeraldSafe,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                )
-                              else if (_activeCrisisTitle.isNotEmpty)
-                                Tooltip(
-                                  message: _activeCrisisDesc,
-                                  child: Text(
-                                    'EVENTO GLOBAL: $_activeCrisisTitle · Jugadores cercanos: $_onlineRealPlayers',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: CaosColors.crimsonDanger, fontSize: 9.5, fontWeight: FontWeight.w800),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      const Spacer(),
-
-                      // Right Tactical Utility Buttons (Map, Backpack, Radio/Phone, Build, Exit)
-                      Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: const Color(0xCC0C1015),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: CaosColors.borderSteel),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _hudIconBtn(Icons.map_outlined, 'Mapa y GPS', _openMapGpsModal),
-                            _hudIconBtn(Icons.backpack_outlined, 'Mochila', _openBackpackModal),
-                            _hudIconBtn(Icons.settings_input_antenna, 'Radio / Teléfono', _openCommsModal),
-                            if (widget.mode == 'open_world')
-                              _hudIconBtn(Icons.construction, 'Refugio / Construir', _openShelterModal),
-                            _hudIconBtn(Icons.exit_to_app, 'Salir', () async {
-                              await CaosApiService.instance.disconnectImmediately();
-                              widget.onExitToMenu();
-                            }),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-
+                  topHudBar,
                   const Spacer(),
-
-                  // Context Interaction Banner (Doors, Windows, Drawers, Loot, Vehicles, Beds)
                   if (_interactLabel != null)
                     Center(
                       child: GestureDetector(
@@ -652,58 +725,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                         ),
                       ),
                     ),
-
-                  // Bottom Controls & Equipped Weapon Bar
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      // Virtual Joystick (Android APK & iOS IPA) or PC Shortcut Hint
-                      if (!_isDesktopLayout)
-                        _buildMobileJoystick()
-                      else
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xCC0C1015),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: CaosColors.borderSteel),
-                          ),
-                          child: const Text(
-                            'PC: WASD Mover · Shift Correr · Click Disparar · Click Der Apuntar · E Interactuar · V 1ª/3ª Persona · C Agacharse',
-                            style: TextStyle(color: CaosColors.textSecondary, fontSize: 11),
-                          ),
-                        ),
-
-                      const Spacer(),
-
-                      // Active Weapon / Vehicle Telemetry Pill
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 6),
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xD80E1217),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: CaosColors.borderSteel),
-                        ),
-                        child: _drivingVehicleId != null
-                            ? Text(
-                                'VEHÍCULO · ${(_speedMps * 3.6).abs().toInt()} km/h · Gasolina: ${_vehicleFuel?.toStringAsFixed(1) ?? '0.0'} L',
-                                style: const TextStyle(color: CaosColors.amberBright, fontSize: 12, fontWeight: FontWeight.w800),
-                              )
-                            : Text(
-                                activeWpn != null
-                                    ? '${activeWpn['name']} ${activeWpn['ammo'] != null ? '· Munición: ${activeWpn['ammo']}' : '· Cuerpo a cuerpo'}'
-                                    : 'DESARMADO (Explora edificios para hallar armas)',
-                                style: const TextStyle(color: CaosColors.textPrimary, fontSize: 11.5, fontWeight: FontWeight.w800),
-                              ),
-                      ),
-
-                      const Spacer(),
-
-                      // Right Action Cluster for Mobile / Touch
-                      if (!_isDesktopLayout) _buildMobileCombatButtons(),
-                    ],
-                  ),
+                  bottomBar,
                 ],
               ),
             ),
@@ -878,8 +900,9 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
   }
 
   // ==================== MODALS: MAP/GPS, BACKPACK, COMMS, SHELTER ====================
-  void _openMapGpsModal() {
-    showDialog(
+  Future<void> _openMapGpsModal() async {
+    setState(() => _modalOpen = true);
+    await showDialog(
       context: context,
       builder: (ctx) => Dialog(
         backgroundColor: CaosColors.surfaceDark,
@@ -894,7 +917,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'MAPA TÁCTICO Y GPS · (${_x.toInt()}, ${_z.toInt()}) · ${_compassCardinal()}',
+                    'ISLA SAN MARCOS · GPS (${_x.toInt()}, ${_z.toInt()}) · ${_compassCardinal()}',
                     style: const TextStyle(color: CaosColors.amberBright, fontSize: 13, fontWeight: FontWeight.w900),
                   ),
                   IconButton(onPressed: () => Navigator.pop(ctx), icon: const Icon(Icons.close)),
@@ -916,7 +939,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
               ),
               const SizedBox(height: 8),
               const Text(
-                'Puntos de Interés: Hospital San Juan (46,28) · Policía (-36,26) · Banco (-38,-32) · C.C. El Dorado (42,-34) · Universidad (-4,54) · Base Militar La Cumbre (660,645) · Gasolinera Sabana (-550,530) · Puerto Bolívar (-660,-630)',
+                'POIs Isla San Marcos: Nueva Santa Fe (0,20) · Hospital (108,-36) · Comisaría (-108,-38) · Banco (38,-36) · Base Militar (0,-640) · Puerto Bolívar (760,480) · Lomas (-480,-10) · Sabana (540,-120)',
                 style: TextStyle(color: CaosColors.textSecondary, fontSize: 10.5),
               ),
             ],
@@ -924,11 +947,13 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         ),
       ),
     );
+    if (mounted) setState(() => _modalOpen = false);
   }
 
-  void _openBackpackModal() {
+  Future<void> _openBackpackModal() async {
     final char = CaosApiService.instance.currentCharacter!;
-    showModalBottomSheet(
+    setState(() => _modalOpen = true);
+    await showModalBottomSheet(
       context: context,
       backgroundColor: CaosColors.surfaceDark,
       builder: (ctx) => StatefulBuilder(
@@ -1010,15 +1035,17 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         ),
       ),
     );
+    if (mounted) setState(() => _modalOpen = false);
   }
 
-  void _openCommsModal() {
+  Future<void> _openCommsModal() async {
     final char = CaosApiService.instance.currentCharacter!;
     final msgCtrl = TextEditingController();
     final targetCtrl = TextEditingController(text: char.radioFreq);
     String chType = 'radio'; // proximity | radio | phone | channel
+    setState(() => _modalOpen = true);
 
-    showModalBottomSheet(
+    await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: CaosColors.surfaceDark,
@@ -1155,13 +1182,15 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         ),
       ),
     );
+    if (mounted) setState(() => _modalOpen = false);
   }
 
-  void _openShelterModal() {
+  Future<void> _openShelterModal() async {
     final titleCtrl = TextEditingController(text: 'Refugio de ${CaosApiService.instance.currentAccount?.name}');
     final pinCtrl = TextEditingController(text: '2580');
+    setState(() => _modalOpen = true);
 
-    showModalBottomSheet(
+    await showModalBottomSheet(
       context: context,
       backgroundColor: CaosColors.surfaceDark,
       builder: (ctx) => Padding(
@@ -1225,6 +1254,7 @@ class _GameplayScreenState extends State<GameplayScreen> with WidgetsBindingObse
         ),
       ),
     );
+    if (mounted) setState(() => _modalOpen = false);
   }
 }
 
@@ -1244,14 +1274,26 @@ class _WorldGpsMapPainter extends CustomPainter {
   });
 
   Offset _toCanvas(double wx, double wz, Size size) {
-    final nx = (wx + 1200) / 2400;
-    final nz = (wz + 1200) / 2400;
+    final nx = (wx + 1600) / 3200;
+    final nz = (wz + 1600) / 3200;
     return Offset(nx * size.width, nz * size.height);
   }
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0E1419));
+    // Deep ocean surrounding Isla Soberana de San Marcos
+    canvas.drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0A2438));
+
+    // Island landmass + coastal beach contour
+    final center = Offset(size.width * 0.5, size.height * 0.5);
+    canvas.drawOval(
+      Rect.fromCenter(center: center, width: size.width * 0.78, height: size.height * 0.76),
+      Paint()..color = const Color(0xFF8E7B58),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: center, width: size.width * 0.72, height: size.height * 0.70),
+      Paint()..color = const Color(0xFF233728),
+    );
 
     final gridPaint = Paint()
       ..color = const Color(0x229AA3AD)
@@ -1261,20 +1303,20 @@ class _WorldGpsMapPainter extends CustomPainter {
       canvas.drawLine(Offset(0, size.height * i / 8), Offset(size.width, size.height * i / 8), gridPaint);
     }
 
-    // Regions
+    // Isla San Marcos Regions
     final regions = [
-      ('Nueva Santa Fe', 0.0, 0.0, const Color(0x554E5A65)),
-      ('Puerto Bolívar', -660.0, -630.0, const Color(0x552E6F8E)),
-      ('Lomas del Mirador', 520.0, -210.0, const Color(0x558A5A36)),
-      ('La Cumbre (Militar)', 660.0, 640.0, const Color(0x554A6B46)),
-      ('Sabana Orinoco', -560.0, 540.0, const Color(0x5556783A)),
-      ('Dunas Paraguaná', 55.0, -750.0, const Color(0x55A67C3E)),
+      ('Nueva Santa Fe', 0.0, 20.0, const Color(0x884E5A65)),
+      ('Lomas Mirador', -480.0, -10.0, const Color(0x888A5A36)),
+      ('La Cumbre (Militar)', 0.0, -640.0, const Color(0x884A6B46)),
+      ('Sabana Orinoco', 540.0, -120.0, const Color(0x8856783A)),
+      ('Puerto Bolívar', 760.0, 480.0, const Color(0x882E6F8E)),
+      ('Dunas Paraguaná', -600.0, 520.0, const Color(0x88A67C3E)),
     ];
     for (final r in regions) {
       final c = _toCanvas(r.$2, r.$3, size);
-      canvas.drawCircle(c, size.width * 0.14, Paint()..color = r.$4);
+      canvas.drawCircle(c, size.width * 0.09, Paint()..color = r.$4);
       final tp = TextPainter(
-        text: TextSpan(text: r.$1, style: const TextStyle(color: CaosColors.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w700)),
+        text: TextSpan(text: r.$1, style: const TextStyle(color: CaosColors.textPrimary, fontSize: 9.5, fontWeight: FontWeight.w800)),
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, c - Offset(tp.width / 2, tp.height / 2));
@@ -1283,7 +1325,7 @@ class _WorldGpsMapPainter extends CustomPainter {
     // Safe Zone (Battle Royale)
     if (safeZone != null) {
       final sc = _toCanvas((safeZone!['x'] as num?)?.toDouble() ?? 0, (safeZone!['z'] as num?)?.toDouble() ?? 0, size);
-      final sr = (((safeZone!['radius'] as num?)?.toDouble() ?? 1100) / 2400) * size.width;
+      final sr = (((safeZone!['radius'] as num?)?.toDouble() ?? 1100) / 3200) * size.width;
       canvas.drawCircle(
         sc,
         sr,

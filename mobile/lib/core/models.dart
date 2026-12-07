@@ -292,6 +292,7 @@ class ResourceFileEntry {
   final String relativePath;
   final int sizeBytes;
   final String sha256;
+  final String downloadUrl;
   final String fallbackCdnUrl;
 
   ResourceFileEntry({
@@ -301,6 +302,7 @@ class ResourceFileEntry {
     required this.relativePath,
     required this.sizeBytes,
     required this.sha256,
+    required this.downloadUrl,
     required this.fallbackCdnUrl,
   });
 
@@ -312,7 +314,8 @@ class ResourceFileEntry {
       relativePath: j['relativePath']?.toString() ?? '',
       sizeBytes: (j['sizeBytes'] as num?)?.toInt() ?? 0,
       sha256: j['sha256']?.toString() ?? '',
-      fallbackCdnUrl: j['fallbackCdnUrl']?.toString() ?? '',
+      downloadUrl: j['downloadUrl']?.toString() ?? '',
+      fallbackCdnUrl: (j['fallbackUrl'] ?? j['fallbackCdnUrl'])?.toString() ?? '',
     );
   }
 }

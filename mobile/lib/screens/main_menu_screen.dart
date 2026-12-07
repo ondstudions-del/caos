@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,7 +33,10 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   // 4: Economía Jugadores, 5: Propiedades, 6: Configuración
   String _quality = 'high';
   int _localBytes = 0;
+  bool _modalOpen = false;
   final TextEditingController _duoCodeCtrl = TextEditingController();
+
+  bool get _isWindowsNative => !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 
   @override
   void initState() {
@@ -74,68 +78,115 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
     final char = CaosApiService.instance.currentCharacter!;
     final isWide = MediaQuery.of(context).size.width > 820;
 
-    return Scaffold(
-      backgroundColor: CaosColors.bgObsidian,
-      body: Stack(
-        fit: StackFit.expand,
+    final topBar = Container(
+      margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xD80E1217),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: CaosColors.borderSteel),
+      ),
+      child: Row(
         children: [
-          // 3D Live Character Stage
-          Caos3DViewport(
+          const Text(
+            'CAOS',
+            style: TextStyle(
+              color: CaosColors.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.w900,
+              letterSpacing: 4,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: CaosColors.amberAccent.withValues(alpha: 0.2),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: const Text(
+              'OND-S',
+              style: TextStyle(color: CaosColors.amberBright, fontSize: 10, fontWeight: FontWeight.w800),
+            ),
+          ),
+          const Spacer(),
+          _topStat(Icons.person_outline, acc.name),
+          const SizedBox(width: 10),
+          _topStat(Icons.shield_outlined, 'Rep: ${acc.reputation}'),
+          const SizedBox(width: 10),
+          _topStat(Icons.backpack_outlined, '${char.currentWeightKg}/${char.maxBackpackKg.toInt()} kg'),
+        ],
+      ),
+    );
+
+    final viewport3d = _modalOpen && _isWindowsNative
+        ? Container(
+            color: CaosColors.bgObsidian,
+            alignment: Alignment.center,
+            child: const Text('Vista 3D en pausa durante ventana modal', style: TextStyle(color: CaosColors.textMuted)),
+          )
+        : Caos3DViewport(
             controller: _menu3d,
             initialModeCommand: const {'action': 'set_mode', 'mode': 'preview'},
             onEngineEvent: (ev) {
               if (ev['type'] == 'engine_ready') _syncCharacterStage();
             },
-          ),
+          );
 
-          // Top Survivor Header Bar
-          SafeArea(
-            child: Column(
-              children: [
-                Container(
-                  margin: const EdgeInsets.fromLTRB(14, 8, 14, 0),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xD80E1217),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: CaosColors.borderSteel),
-                  ),
+    // On Windows WebView2 HWND renders on top of Flutter layers, so split cleanly into non-overlapping columns.
+    if (_isWindowsNative) {
+      return Scaffold(
+        backgroundColor: CaosColors.bgObsidian,
+        body: SafeArea(
+          child: Column(
+            children: [
+              topBar,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
-                        'CAOS',
-                        style: TextStyle(
-                          color: CaosColors.textPrimary,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 4,
+                      SizedBox(
+                        width: 245,
+                        child: SingleChildScrollView(child: _buildNavList()),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: CaosColors.borderSteel),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: viewport3d,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: CaosColors.amberAccent.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: const Text(
-                          'OND-S',
-                          style: TextStyle(color: CaosColors.amberBright, fontSize: 10, fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                      const Spacer(),
-                      _topStat(Icons.person_outline, acc.name),
-                      const SizedBox(width: 10),
-                      _topStat(Icons.shield_outlined, 'Rep: ${acc.reputation}'),
-                      const SizedBox(width: 10),
-                      _topStat(Icons.backpack_outlined, '${char.currentWeightKg}/${char.maxBackpackKg.toInt()} kg'),
+                      const SizedBox(width: 12),
+                      SizedBox(width: 455, child: _buildActivePanel(acc, char)),
                     ],
                   ),
                 ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
+    return Scaffold(
+      backgroundColor: CaosColors.bgObsidian,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          viewport3d,
+          SafeArea(
+            child: Column(
+              children: [
+                topBar,
                 const Spacer(),
-
-                // Bottom / Side Navigation & Active Panel
                 Padding(
                   padding: const EdgeInsets.all(12),
                   child: isWide
@@ -317,7 +368,7 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
         1 => _buildProfileStatsPanel(acc, char),
         2 => _buildInventoryPanel(char),
         4 => const _SocialMenuSubpanel(),
-        5 => const _EconomyMenuSubpanel(),
+        5 => _EconomyMenuSubpanel(onModalChanged: (open) => setState(() => _modalOpen = open)),
         6 => const _PropertiesMenuSubpanel(),
         7 => _buildSettingsPanel(),
         _ => _buildWorldAccessPanel(char),
@@ -741,7 +792,8 @@ class _SocialMenuSubpanelState extends State<_SocialMenuSubpanel> {
 }
 
 class _EconomyMenuSubpanel extends StatefulWidget {
-  const _EconomyMenuSubpanel();
+  final void Function(bool open)? onModalChanged;
+  const _EconomyMenuSubpanel({this.onModalChanged});
 
   @override
   State<_EconomyMenuSubpanel> createState() => _EconomyMenuSubpanelState();
@@ -780,6 +832,7 @@ class _EconomyMenuSubpanelState extends State<_EconomyMenuSubpanel> {
     final bizCtrl = TextEditingController();
     InventoryItem selected = char.inventory.first;
 
+    widget.onModalChanged?.call(true);
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -822,11 +875,13 @@ class _EconomyMenuSubpanelState extends State<_EconomyMenuSubpanel> {
         ],
       ),
     );
+    widget.onModalChanged?.call(false);
   }
 
   Future<void> _publishJobDialog() async {
     final titleCtrl = TextEditingController(text: 'Transporte de gasolina a Nueva Santa Fe');
     final rewardCtrl = TextEditingController(text: '45');
+    widget.onModalChanged?.call(true);
     await showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -858,6 +913,7 @@ class _EconomyMenuSubpanelState extends State<_EconomyMenuSubpanel> {
         ],
       ),
     );
+    widget.onModalChanged?.call(false);
   }
 
   @override

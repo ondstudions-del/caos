@@ -10,6 +10,7 @@ mobile/ios/Flutter/Flutter.podspec
 mobile/ios/Flutter/ephemeral/
 mobile/android/.gradle/
 mobile/android/.kotlin/
+mobile/android/build/
 mobile/android/local.properties
 mobile/android/app/debug/
 mobile/android/app/profile/
@@ -20,6 +21,8 @@ mobile/*.apk
 *.ipa
 _release_out/
 _android_out/
+hd_staging/
+hd_upload_flat/
 *.log
 .DS_Store
 Thumbs.db

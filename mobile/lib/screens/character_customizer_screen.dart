@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../core/caos_theme.dart';
 import '../core/models.dart';
@@ -107,53 +108,77 @@ class _CharacterCustomizerScreenState extends State<CharacterCustomizerScreen> {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.of(context).size.width > 760;
+    final isWindowsNative = !kIsWeb && defaultTargetPlatform == TargetPlatform.windows;
 
-    final viewportPane = Stack(
-      fit: StackFit.expand,
-      children: [
-        Caos3DViewport(
-          controller: _ctrl3d,
-          initialModeCommand: {
-            'action': 'set_mode',
-            'mode': 'preview',
-          },
-          onEngineEvent: (ev) {
-            if (ev['type'] == 'engine_ready') {
-              _sync3D();
-            }
-          },
+    final badgeHeader = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: CaosColors.borderSteel),
+      ),
+      child: Text(
+        'IDENTIDAD ÚNICA · ${_app.gender == 'female' ? 'FEMENINO' : 'MASCULINO'} · ${_app.heightMeters.toStringAsFixed(2)} m',
+        style: const TextStyle(
+          color: CaosColors.amberBright,
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.2,
         ),
-        Positioned(
-          left: 16,
-          top: 14,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.65),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: CaosColors.borderSteel),
-            ),
-            child: Text(
-              'IDENTIDAD ÚNICA · ${_app.gender == 'female' ? 'FEMENINO' : 'MASCULINO'} · ${_app.heightMeters.toStringAsFixed(2)} m',
-              style: const TextStyle(
-                color: CaosColors.amberBright,
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
-              ),
-            ),
-          ),
-        ),
-        const Positioned(
-          bottom: 12,
-          left: 16,
-          child: Text(
-            'Arrastra para girar el modelo 3D · Sin armas gratuitas al iniciar',
-            style: TextStyle(color: CaosColors.textSecondary, fontSize: 11),
-          ),
-        ),
-      ],
+      ),
     );
+
+    final viewport3d = Caos3DViewport(
+      controller: _ctrl3d,
+      initialModeCommand: const {
+        'action': 'set_mode',
+        'mode': 'preview',
+      },
+      onEngineEvent: (ev) {
+        if (ev['type'] == 'engine_ready') {
+          _sync3D();
+        }
+      },
+    );
+
+    final viewportPane = isWindowsNative
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+                child: Row(
+                  children: [
+                    badgeHeader,
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'Arrastra para girar el modelo 3D · Sin armas gratuitas al iniciar',
+                        style: TextStyle(color: CaosColors.textSecondary, fontSize: 11),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(child: viewport3d),
+            ],
+          )
+        : Stack(
+            fit: StackFit.expand,
+            children: [
+              viewport3d,
+              Positioned(left: 16, top: 14, child: badgeHeader),
+              const Positioned(
+                bottom: 12,
+                left: 16,
+                child: Text(
+                  'Arrastra para girar el modelo 3D · Sin armas gratuitas al iniciar',
+                  style: TextStyle(color: CaosColors.textSecondary, fontSize: 11),
+                ),
+              ),
+            ],
+          );
 
     final controlsPane = Container(
       color: CaosColors.surfaceDark,
