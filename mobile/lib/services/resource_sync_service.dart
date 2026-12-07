@@ -76,7 +76,8 @@ class ResourceSyncService {
           .get(Uri.parse(githubManifestUrl))
           .timeout(const Duration(seconds: 8));
       if (resp.statusCode == 200) {
-        final decoded = jsonDecode(utf8.decode(resp.bodyBytes)) as Map<String, dynamic>;
+        final cleanJson = utf8.decode(resp.bodyBytes).replaceFirst('\uFEFF', '');
+        final decoded = jsonDecode(cleanJson) as Map<String, dynamic>;
         final dir = await _ensureResourcesDir();
         final cachedManifest = File('${dir.path}${Platform.pathSeparator}manifest.json');
         await cachedManifest.writeAsString(jsonEncode(decoded));
@@ -94,7 +95,7 @@ class ResourceSyncService {
     } catch (_) {}
 
     final raw = await rootBundle.loadString('assets/engine/fallback_manifest.json');
-    return jsonDecode(raw) as Map<String, dynamic>;
+    return jsonDecode(raw.replaceFirst('\uFEFF', '')) as Map<String, dynamic>;
   }
 
   Future<int> getLocalStorageUsedBytes() async {

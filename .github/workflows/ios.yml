@@ -50,11 +50,12 @@ jobs:
       - name: Generar iconos oficiales CAOS OND-S
         run: dart run flutter_launcher_icons -f flutter_launcher_icons.yaml
 
-      - name: Configurar objetivo mínimo iOS 15.0 en Podfile y Xcodeproj
+      - name: Configurar objetivo mínimo iOS 15.0 en Xcodeproj y Podfile
         run: |
-          [ -f ios/Podfile ] || flutter build ios --config-only --release --no-codesign
-          sed -i '' -E "s/^#? *platform :ios.*/platform :ios, '15.0'/" ios/Podfile
           sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9]+\.[0-9]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/Runner.xcodeproj/project.pbxproj
+          if [ -f ios/Podfile ]; then
+            sed -i '' -E "s/^#? *platform :ios.*/platform :ios, '15.0'/" ios/Podfile
+          fi
 
       - name: Analizar código Dart
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
